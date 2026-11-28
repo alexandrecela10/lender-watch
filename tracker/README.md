@@ -9,7 +9,7 @@ The engine in `erm/` never reads this folder. The assistant reads a portfolio he
 | `list_portfolios` | nothing | id, name and number of companies for each portfolio. No company names. |
 | `get_portfolio` | `portfolio_id` (`demo-fund-i` or `demo-fund-ii`) | one item per company: `name`, `sponsor`, `sector`, `investment_size_usd_m` (synthetic), plus `synthetic_fields` and `note` |
 
-`demo-fund-i` is `data/demo/sample_list.csv`. `demo-fund-ii` is six public sponsor-backed software companies that appear in BDC filings. Data: `tracker/portfolios.json`.
+`demo-fund-i` is `data/demo/sample_list.csv`. `demo-fund-ii` is six public sponsor-backed software companies that appear in BDC filings. `demo-fund-iii` has the same names as Fund I plus Proofpoint, with a small Anaplan position, for the end-to-end loop demo (`docs/demo-early-warning-loop.md`). Data: `tracker/portfolios.json`.
 
 ## Run it
 
@@ -40,7 +40,7 @@ It prints nothing and waits: it talks MCP over stdin and stops when stdin closes
 }
 ```
 
-4. Quit Claude Desktop fully and open it again. The tools menu in a new chat should list `list_portfolios`, `get_portfolio`, `check_lenders`, `confirm_match`, `check_lenders_in_file`, and the prototype's four tools (`get_measure`, `read_letter`, `confirm_event`, `explain_change`).
+4. Quit Claude Desktop fully and open it again. The tools menu in a new chat should list `list_portfolios`, `get_portfolio`, `check_lenders`, `confirm_match`, `check_lenders_in_file`, `what_changed`, `mark_alert`, and the prototype's four tools (`get_measure`, `read_letter`, `confirm_event`, `explain_change`).
 5. Ask: "Check my portfolio Demo Fund I against lender filings for early warnings." Claude should call `get_portfolio`, then `check_lenders` once with all six names. You paste nothing.
 
 No key is needed for either server. Lender Watch only calls Anthropic when you set `ERM_USE_JUDGE=1` in its `env`.

@@ -159,9 +159,12 @@ Files: `eval/alert_report.py`, `docs/learn/08-golden-set-from-use.md`, `tests/te
 Files: `erm/digest.py`, `erm/watch.py`, `tests/test_digest_and_watch.py`, `CLAUDE.md`
 
 ### D5. what_changed and mark_alert for Claude (after A merges)
-Files: `erm/alert_tools.py`, `erm/lender_tools.py`, `erm/mcp_server.py`, `erm/alert_review.py`, `tracker/portfolios.json`, `tests/test_alert_tools.py`, `tests/test_assist.py`, `tests/test_tracker.py`, `CLAUDE.md`
+Files: `erm/alert_tools.py`, `erm/lender_tools.py`, `erm/mcp_server.py`, `erm/alert_review.py`, `tracker/portfolios.json`, `tests/test_alert_tools.py`, `tests/test_assist.py`, `tests/test_tracker.py`
 
 Local server only: the hosted service keeps exactly two tools (`tests/test_service.py`), so no runs or marks are saved on a shared server yet. `what_changed` is added because the demo's step 3 needs it. A third synthetic portfolio, `demo-fund-iii`, makes Anaplan a small position so the demo can show Claude deciding under the review policy.
+
+### E1. The end-to-end loop demo
+Files: `tracker/record_loop.py`, `tracker/recordings/early-warning-loop.json`, `tests/test_loop_recording.py`, `docs/demo-early-warning-loop.md`, `tracker/README.md`, `Makefile`, `CLAUDE.md`
 
 D is built in this session (Alexandre, 2026-11-28: "continue alone"). The marking tool waits for A, which owns `erm/lender_tools.py`.
 

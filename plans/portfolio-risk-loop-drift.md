@@ -18,4 +18,5 @@ One row per build step. A departure is a file the step changed that its plan ste
 | 2026-11-28 | A1 | `tests/test_assist.py` | `plans/portfolio-risk-loop-drift.md` |
 | 2026-11-28 | A2 | none | `plans/portfolio-risk-loop-drift.md`, `tests/test_lender_tools.py` |
 | 2026-11-28 | A3 | `tests/test_lender_tools.py` | `plans/portfolio-risk-loop-drift.md` |
-| 2026-11-28 | D5 | none | `CLAUDE.md` |
+| 2026-11-28 | D5 | none | none (corrected: `CLAUDE.md` moved to step E1, where it changed) |
+| 2026-11-28 | E1 | none | none |
