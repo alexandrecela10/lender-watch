@@ -87,7 +87,11 @@ def suspended(policy: Policy, marks: list[Mark]) -> bool:
 
 
 def route(
-    alert: dict, size_usd_m: float | None, policy: Policy, judge_allowed: bool
+    alert: dict,
+    size_usd_m: float | None,
+    policy: Policy,
+    judge_allowed: bool,
+    why_not_judge: str = "Small investment, but Claude's verdicts are not final now.",
 ) -> tuple[str, str]:
     """The route for one alert from erm/changes.py, and the reason in plain words."""
     if alert.get("changed_by") == "engine":
@@ -101,7 +105,7 @@ def route(
     if size_usd_m >= policy.large_investment_usd_m:
         return TO_PERSON, "Large investment, so a person decides."
     if not judge_allowed:
-        return TO_PERSON, "Small investment, but Claude's verdicts are not final now."
+        return TO_PERSON, why_not_judge
     return (
         TO_JUDGE,
         "Small investment, so Claude's verdict is final unless a person overrides.",
@@ -156,11 +160,17 @@ def review(
     Returns the queue for a person and counts. Logs carry counts only, never company names.
     """
     policy = policy or load_policy()
-    allowed = judge is not None and not suspended(policy, store.marks(owner))
+    off = suspended(policy, store.marks(owner))
+    allowed = judge is not None and not off
+    why_not = (
+        "Small investment, but people disagreed with Claude too often, so a person decides for now."
+        if off
+        else "Small investment, but Claude as judge is off, so a person decides."
+    )
     rows = {r["name"]: r for r in run["rows"]}
     items, counts = [], {WAIT: 0, TO_PERSON: 0, TO_JUDGE: 0, "check": 0, "unsure": 0}
     for alert in changes["at_company"] + changes["by_engine"]:
-        where, why = route(alert, sizes.get(alert["name"]), policy, allowed)
+        where, why = route(alert, sizes.get(alert["name"]), policy, allowed, why_not)
         counts[where] += 1
         item = {
             "alert_id": alert["alert_id"],

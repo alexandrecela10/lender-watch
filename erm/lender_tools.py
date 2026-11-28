@@ -1,6 +1,6 @@
 """The Lender Watch tools, written once for both servers.
 
-The local server (erm/mcp_server.py) and the hosted service (erm/service.py) register the same two tools with the
+The local server (erm/mcp_server.py) and the hosted service (erm/service.py) register the same tools with the
 same descriptions, so Claude sees one product wherever it meets it. The tool-choice eval reads these descriptions too.
 The owner of each answer is set by the server, never by the caller.
 """
@@ -274,11 +274,14 @@ def register(
     with_file_tool: bool = False,
     with_confirm: bool = True,
     notice: str | None = None,
+    with_loop: bool = False,
+    runs_dir: str | None = None,
 ) -> None:
     """Add the tools to an MCP server. `owner` returns the signed-in person's id for the current call.
 
     `with_confirm=False` leaves out the tool that saves a person's answer (the public demo has no sign-in).
     `notice` goes first in every check_lenders answer.
+    `with_loop=True` adds what_changed and mark_alert (erm/alert_tools.py); the local server only, for now.
     """
 
     @mcp.tool(
@@ -300,6 +303,20 @@ def register(
                 max_names=max_names,
             ),
             notice,
+        )
+
+    if with_confirm and with_loop:
+        # The loop's tools save runs and marks: local server only for now, never in the public demo.
+        from erm import alert_tools
+
+        alert_tools.register(
+            mcp,
+            engine=engine,
+            owner=owner,
+            source=source,
+            max_names=max_names,
+            judge_client=alert_tools.judge_client_from_env(),
+            **({"runs_dir": runs_dir} if runs_dir else {}),
         )
 
     if with_confirm:

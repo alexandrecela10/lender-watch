@@ -28,7 +28,11 @@ def test_server_has_exactly_two_tools():
 
 def test_list_portfolios_gives_ids_and_counts_only():
     out = server.list_portfolios()
-    assert [p["id"] for p in out["portfolios"]] == ["demo-fund-i", "demo-fund-ii"]
+    assert [p["id"] for p in out["portfolios"]] == [
+        "demo-fund-i",
+        "demo-fund-ii",
+        "demo-fund-iii",
+    ]
     assert all(p["companies"] == 6 for p in out["portfolios"])
     text = json.dumps(out)
     assert not any(n in text for n in all_names(server.load()))
@@ -60,7 +64,7 @@ def test_sizes_are_labelled_synthetic_in_data_and_in_output():
 
 
 def test_unknown_portfolio_names_the_known_ids():
-    with pytest.raises(ValueError, match="demo-fund-i, demo-fund-ii"):
+    with pytest.raises(ValueError, match="demo-fund-i, demo-fund-ii, demo-fund-iii"):
         server.get_portfolio("nope")
 
 
