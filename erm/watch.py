@@ -51,6 +51,7 @@ def run_after_refresh(
     env: dict | None = None,
     smtp=None,
     now: dt.datetime | None = None,
+    review: Callable[[dict, dict], dict] | None = None,
 ) -> dict:
     """One scheduled pass. `check(rows)` returns a check_list result; the engine stays outside, so tests need none.
 
@@ -88,7 +89,10 @@ def run_after_refresh(
         log.info("ran, nothing changed", extra={"run_id": new["run_id"]})
         return out
 
-    msg = digest.build(found)
+    verdicts = review(found, new) if review else None
+    if verdicts:
+        out["review"] = verdicts["counts"]
+    msg = digest.build(found, verdicts)
     out["digest_path"] = str(digest.write_outbox(msg, outbox))
     if send:
         config = digest.smtp_config(env if env is not None else {})
@@ -104,6 +108,35 @@ def run_after_refresh(
     return out
 
 
+def read_sizes(path: Path | str, portfolio: str | None) -> dict[str, float | None]:
+    """Company name to investment size (US$m) from a tracker portfolios.json. Unknown sizes go to a person."""
+    import json
+
+    data = json.loads(Path(path).read_text())
+    found = [p for p in data["portfolios"] if portfolio in (None, p["id"])]
+    if not found:
+        raise ValueError(f"No portfolio {portfolio!r} in {Path(path).name}.")
+    return {
+        c["name"]: c.get("investment_size_usd_m") for p in found for c in p["companies"]
+    }
+
+
+def _reviewer(a, env: dict):
+    """The review step for the scheduled run. Claude judges only with LW_ALERT_JUDGE=1 and a key."""
+    from erm import alert_judge, alert_review
+    from erm.store import Store
+
+    sizes = read_sizes(a.sizes, a.portfolio)
+    judge = None
+    if alert_judge.enabled(env):
+        from erm.api import default_client
+
+        client = default_client()
+        judge = alert_judge.make_judge(client) if client else None
+    store = Store(a.store)
+    return lambda found, new: alert_review.review(found, new, sizes, store, judge=judge)
+
+
 def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(
         description="Check a list after a data refresh and report what changed."
@@ -115,6 +148,17 @@ def main(argv: list[str] | None = None) -> None:
     )
     ap.add_argument("--runs-dir", default=str(runs.RUNS_DIR))
     ap.add_argument("--outbox", default=str(digest.OUTBOX))
+    ap.add_argument(
+        "--sizes",
+        default=None,
+        help="investment sizes for the review policy: a tracker portfolios.json (with --portfolio)",
+    )
+    ap.add_argument("--portfolio", default=None, help="portfolio id inside --sizes")
+    ap.add_argument(
+        "--store",
+        default=str(runs.ROOT / "data/decisions.sqlite"),
+        help="where marks on alerts are saved",
+    )
     ap.add_argument(
         "--send",
         action="store_true",
@@ -144,6 +188,7 @@ def main(argv: list[str] | None = None) -> None:
         outbox=a.outbox,
         send=a.send,
         env=env,
+        review=_reviewer(a, env) if a.sizes else None,
     )
     if result["status"] == "no_new_data":
         print(f"No new lender data since run {result['last_run']}. Nothing to do.")
@@ -153,6 +198,12 @@ def main(argv: list[str] | None = None) -> None:
         print("First run for this list, so nothing to compare yet.")
     elif result["digest_path"]:
         print(f"Digest written to {result['digest_path']}.")
+        if result.get("review"):
+            r = result["review"]
+            print(
+                f"Review: {r['person']} to a person, {r['judge']} to Claude, {r['wait']} waiting, "
+                f"{r['check']} of Claude's for a person to check."
+            )
         print(
             "Emailed."
             if result["sent"]

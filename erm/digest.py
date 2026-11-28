@@ -55,8 +55,41 @@ def has_changes(changes: dict) -> bool:
     )
 
 
-def _alert_lines(c: dict) -> list[str]:
+VERDICT_WORDS = {
+    "early_warning": "early warning",
+    "wrong_company": "false alarm, wrong company",
+    "not_stressed": "false alarm, not stressed",
+    "unsure": "can't tell",
+}
+
+
+def _verdict_line(item: dict | None) -> str | None:
+    """Who gives the verdict on this alert, from erm.alert_review. None when no review ran."""
+    if item is None:
+        return None
+    said = VERDICT_WORDS.get(item.get("claude_says") or "", None)
+    if item["route"] == "judge" and item["final"]:
+        line = f"  Verdict: {VERDICT_WORDS[item['final']]}, by Claude under the review policy."
+        if item.get("claude_reason"):
+            line += f" Reason: {item['claude_reason']}"
+        if item["person_needed"]:
+            line += " Please check it too."
+        return line
+    if item["final"]:
+        return f"  Verdict: {VERDICT_WORDS[item['final']]}, by a person."
+    if item["route"] == "wait":
+        return f"  Waits for a person: {item['why']}"
+    line = f"  Needs your verdict: {item['why']}"
+    if said:
+        line += f" Claude suggests: {said}."
+    return line
+
+
+def _alert_lines(c: dict, item: dict | None = None) -> list[str]:
     lines = [f"[{c['alert_id']}] {c['name']}: {c['label']}. {c['what']}"]
+    verdict = _verdict_line(item)
+    if verdict:
+        lines.append(verdict)
     if c.get("what_it_shows"):
         lines.append(f"  What lenders show: {c['what_it_shows']}")
     for reason in c["engine_reasons"]:
@@ -77,11 +110,24 @@ def subject(changes: dict) -> str:
     return f"Lender Watch: {n} change{'s' if n != 1 else ''} on list {changes['list_id']} ({span})"
 
 
-def body(changes: dict) -> str:
-    """Decision first: how many alerts need a verdict, then each alert with its link and id."""
+def body(changes: dict, review: dict | None = None) -> str:
+    """Decision first: how many alerts need a verdict, then each alert with its link and id.
+
+    With `review` (from erm.alert_review.review), each alert says who gives the verdict: Claude under the policy,
+    you, or a person once a pending check is done.
+    """
     c = changes["counts"]
+    items = {i["alert_id"]: i for i in (review or {}).get("items", [])}
     out = []
-    if changes["compared"]:
+    if changes["compared"] and review is not None:
+        mine = len(review["for_a_person"])
+        by_claude = sum(
+            1 for i in review["items"] if i["route"] == "judge" and i["final"]
+        )
+        out.append(
+            f"{mine} alert(s) need a person's verdict. Claude settled {by_claude} under the review policy."
+        )
+    elif changes["compared"]:
         out.append(
             f"{c['at_company']} alert(s) changed at the company and {c['by_engine']} changed by the engine. "
             "Each one needs your verdict."
@@ -92,14 +138,14 @@ def body(changes: dict) -> str:
     if changes["at_company"]:
         out += ["", "Changed at the company:"]
         for item in changes["at_company"]:
-            out += _alert_lines(item)
+            out += _alert_lines(item, items.get(item["alert_id"]))
     if changes["by_engine"]:
         out += [
             "",
             "Changed by the engine, not the company (these wait for a person):",
         ]
         for item in changes["by_engine"]:
-            out += _alert_lines(item)
+            out += _alert_lines(item, items.get(item["alert_id"]))
     if changes["added"]:
         out += ["", f"Names added to the list: {', '.join(changes['added'])}"]
     if changes["removed"]:
@@ -119,6 +165,7 @@ def body(changes: dict) -> str:
 
 def build(
     changes: dict,
+    review: dict | None = None,
     to_addr: str = "you@localhost",
     from_addr: str = "lender-watch@localhost",
 ) -> EmailMessage:
@@ -128,7 +175,7 @@ def build(
     msg["To"] = to_addr
     msg["Date"] = formatdate(usegmt=True)
     msg["X-Lender-Watch-Run"] = changes["new_run"]
-    msg.set_content(body(changes), cte="8bit")
+    msg.set_content(body(changes, review), cte="8bit")
     return msg
 
 

@@ -173,3 +173,64 @@ def test_the_scheduled_run_logs_no_company_name(tmp_path, caplog):
     logged = " ".join(f"{r.getMessage()} {r.__dict__}" for r in caplog.records)
     for name in ("KnowBe4", "Exabeam", "Anaplan", "Foundation", "Apex"):
         assert name not in logged
+
+
+# --- verdicts in the digest (stream D4) -----------------------------------------------------------------
+
+
+def _review(q1q2, tmp_path, sizes, judge):
+    from erm import alert_review
+    from erm.store import Store
+
+    found = changes.compare(*q1q2)
+    store = Store(tmp_path / "d.sqlite")
+    return found, alert_review.review(found, q1q2[1], sizes, store, judge=judge)
+
+
+def test_digest_says_who_gives_each_verdict(q1q2, tmp_path):
+    sizes = {"Anaplan": 61.0, "Exabeam": 27.5, "KnowBe4": 3.0}
+    found, review = _review(
+        q1q2, tmp_path, sizes, lambda a, r: ("early_warning", "marks fell")
+    )
+    text = digest.body(found, review)
+    assert text.startswith("3 alert(s) need a person's verdict. Claude settled 1")
+    assert (
+        "Needs your verdict: Large investment, so a person decides. Claude suggests: early warning."
+        in text
+    )
+    assert "Waits for a person: A possible lender name still waits" in text
+    assert (
+        "Verdict: early warning, by Claude under the review policy. Reason: marks fell Please check it too."
+        in text
+    )
+
+
+def test_digest_without_review_is_unchanged(q1q2):
+    found = changes.compare(*q1q2)
+    assert digest.body(found).startswith("3 alert(s) changed at the company")
+
+
+def test_scheduled_run_passes_the_review_to_the_digest(tmp_path):
+    calls = []
+
+    def review(found, new):
+        calls.append(new["run_id"])
+        return {
+            "counts": {"wait": 0, "person": 3, "judge": 0, "check": 0, "unsure": 0},
+            "items": [],
+            "for_a_person": [{}, {}, {}],
+        }
+
+    _pass(tmp_path, 1, "v1", review=review)
+    assert calls == []  # nothing to compare on the first run
+    out = _pass(tmp_path, 2, "v2", review=review)
+    assert len(calls) == 1 and out["review"]["person"] == 3
+    assert "3 alert(s) need a person's verdict" in Path(out["digest_path"]).read_text()
+
+
+def test_read_sizes_from_the_tracker():
+    path = Path(__file__).resolve().parents[1] / "tracker/portfolios.json"
+    sizes = watch.read_sizes(path, "demo-fund-i")
+    assert sizes["KnowBe4"] == 42.0 and len(sizes) == 6
+    with pytest.raises(ValueError):
+        watch.read_sizes(path, "no-such-fund")

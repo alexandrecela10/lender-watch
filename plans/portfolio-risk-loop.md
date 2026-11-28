@@ -156,7 +156,7 @@ Person labels go to their own file, not into `data/eval/answer_key.csv`. Every a
 Files: `eval/alert_report.py`, `docs/learn/08-golden-set-from-use.md`, `tests/test_alert_report.py`
 
 ### D4. Verdicts in the email digest and the scheduled run
-Files: `erm/digest.py`, `erm/watch.py`, `tests/test_digest_and_watch.py`
+Files: `erm/digest.py`, `erm/watch.py`, `tests/test_digest_and_watch.py`, `CLAUDE.md`
 
 ### D5. The marking tool for Claude (after A merges)
 Files: `erm/lender_tools.py`, `tests/test_alert_tool.py`
