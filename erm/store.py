@@ -50,6 +50,9 @@ MARK_COLUMNS = (
     "listed_as, filing_url, decided_at"
 )
 
+MARKS_TABLE = f"""CREATE TABLE IF NOT EXISTS marks ({MARK_COLUMNS.replace(",", " TEXT,")} TEXT,
+    PRIMARY KEY (alert_id, owner, decided_by))"""
+
 
 @dataclass(frozen=True)
 class Mark:
@@ -85,10 +88,6 @@ class Store:
             self.db.execute(
                 """CREATE TABLE IF NOT EXISTS aliases (
                     name_core TEXT, alias TEXT, source_url TEXT, PRIMARY KEY (name_core, alias))"""
-            )
-            self.db.execute(
-                f"""CREATE TABLE IF NOT EXISTS marks ({MARK_COLUMNS.replace(",", " TEXT,")} TEXT,
-                    PRIMARY KEY (alert_id, owner, decided_by))"""
             )
             self.db.commit()
 
@@ -220,6 +219,8 @@ class Store:
             now = dt.datetime.now(dt.UTC).isoformat(timespec="seconds")
             mark = Mark(**{**mark.__dict__, "decided_at": now})
         with self.lock:
+            # Made on the first mark, so opening a store (such as the committed public seed) never changes it.
+            self.db.execute(MARKS_TABLE)
             self.db.execute(
                 f"INSERT OR REPLACE INTO marks ({MARK_COLUMNS}) VALUES ({','.join('?' * 14)})",
                 tuple(mark.__dict__[c.strip()] for c in MARK_COLUMNS.split(",")),
@@ -240,6 +241,11 @@ class Store:
         if as_of:
             sql, args = sql + " AND as_of = ?", args + [as_of]
         with self.lock:
+            has = self.db.execute(
+                "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'marks'"
+            ).fetchone()
+            if not has:
+                return []
             rows = self.db.execute(
                 sql + " ORDER BY decided_at, alert_id", args
             ).fetchall()

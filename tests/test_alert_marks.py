@@ -303,3 +303,15 @@ def test_make_judge_calls_the_client_once():
 def test_judge_is_off_unless_asked():
     assert not alert_judge.enabled({})
     assert alert_judge.enabled({alert_judge.ON: "1"})
+
+
+def test_opening_a_store_adds_no_marks_table(tmp_path):
+    import sqlite3
+
+    path = tmp_path / "seed.sqlite"
+    Store(path)
+    tables = {
+        r[0] for r in sqlite3.connect(path).execute("SELECT name FROM sqlite_master")
+    }
+    assert "marks" not in tables
+    assert Store(path).marks() == []
