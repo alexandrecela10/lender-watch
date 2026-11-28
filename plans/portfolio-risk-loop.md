@@ -142,8 +142,8 @@ Files: `tracker/record_demo.py`, `tracker/README.md`, `tracker/recordings/check-
 ### M1. Merge follow-ups for B and C
 Files: `plans/portfolio-risk-loop.md`, `Makefile`, `.gitignore`, `CLAUDE.md`
 
-### D1. Marks on alerts, from a person or Claude as judge
-Files: `erm/store.py`, `erm/lender_tools.py`, `evals/alert_review.yaml`, `tests/test_alert_marks.py`
+### D1. Marks on alerts, the review policy, and Claude as judge
+Files: `erm/store.py`, `erm/alert_review.py`, `erm/alert_judge.py`, `evals/alert_review.yaml`, `tests/test_alert_marks.py`, `plans/portfolio-risk-loop.md`
 
 ### D2. Person marks into the answer key, and the outcome set
 Files: `data/eval/answer_key.csv`, `eval/offline.py`, `tests/test_offline_eval.py`
@@ -151,7 +151,13 @@ Files: `data/eval/answer_key.csv`, `eval/offline.py`, `tests/test_offline_eval.p
 ### D3. Quarterly report and lesson note 08
 Files: `eval/alert_report.py`, `docs/learn/08-golden-set-from-use.md`
 
-D's file names are provisional; its session confirms them before building.
+### D4. Verdicts in the email digest and the scheduled run
+Files: `erm/digest.py`, `erm/watch.py`, `tests/test_digest_and_watch.py`
+
+### D5. The marking tool for Claude (after A merges)
+Files: `erm/lender_tools.py`, `tests/test_alert_tool.py`
+
+D is built in this session (Alexandre, 2026-11-28: "continue alone"). The marking tool waits for A, which owns `erm/lender_tools.py`.
 
 ## Checks at every merge
 

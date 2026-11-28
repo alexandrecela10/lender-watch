@@ -10,3 +10,4 @@ One row per build step. A departure is a file the step changed that its plan ste
 | 2026-11-28 | C1 | none | none |
 | 2026-11-28 | C2 | `tracker/recordings/check-pasted.json` | none |
 | 2026-11-28 | M1 | none | `plans/portfolio-risk-loop.md` |
+| 2026-11-28 | D1 | none | `plans/portfolio-risk-loop.md` |

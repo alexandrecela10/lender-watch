@@ -1,0 +1,24 @@
+# Review policy for alerts: who gives the verdict on each alert from "what changed".
+# Read by erm/alert_review.py. Source: intent/alert-feedback-loop.md. Changing a value is a reviewed change
+# that Alexandre approves. The policy version is a fingerprint of this file, saved with every mark.
+#
+# Every number below is provisional, set on 2026-11-28 before any alert was marked. None is observed.
+# Revisit after the first quarter of marks (eval/alert_report.py shows what is needed).
+
+# An investment of this size or more, in US$ millions, always gets a person's verdict. Claude may only suggest.
+# Below it, Claude's verdict is final unless a person overrides. A company with no known size goes to a person.
+large_investment_usd_m: 25
+
+# One in this many of Claude's final verdicts is drawn at random for a person to check.
+sample_one_in: 3
+
+# Claude's verdicts that always go to a person as well, whatever the sample says.
+always_check: [early_warning]
+
+# If a person disagrees with Claude on more than this share of the checked verdicts, Claude's verdicts stop
+# being final and every alert goes to a person until this file is reviewed.
+max_disagreement_share: 0.2
+
+# The limit above applies only once at least this many verdicts have been checked, so one early
+# disagreement can't switch Claude off.
+min_checked_for_limit: 5
