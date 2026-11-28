@@ -49,7 +49,7 @@ No two sessions touch the same file. Shared files (`CLAUDE.md` test count, `READ
 | **A. Watchlist** | `erm/lender_tools.py`, `erm/mcp_server.py`, `erm/service.py` | Ranked short summary as the tool's first lines; the table in chat (MCP Apps where the client shows it, plain text otherwise); public demo mode on sample data | Lesson note: tool results, structured output, MCP Apps |
 | **B. What changed** | new `erm/runs.py` (save and load runs), new `erm/changes.py`, `tests/fixtures/runs/`, the `data/runs/` line in `.gitignore` | Save a run; compare two runs; scheduled run after each data refresh; an email digest of the changes (written to `data/outbox/` in tests, sent to Alexandre only in the demo; the mail provider's key lives in `.env`) | Lesson note: why the engine, not the assistant, decides what changed |
 | **C. Tracker** | new `tracker/` (its own small MCP server and a public list) | Stand-in tracking system Claude can read; `list_portfolios` and `get_portfolio` tools; each company carries an investment size, synthetic and labelled as such, which the review policy reads | Lesson note: two MCP servers, one assistant, the assistant carries the data between them |
-| **D. Feedback loop** (after B step 1 merges) | `erm/store.py` (new marks table), a new `mark_alert` tool in `erm/lender_tools.py` (after A merges), `data/eval/` person labels, `eval/offline.py` | Three-way mark on each alert; Claude as judge under `evals/alert_review.yaml` (large investment: a person decides, Claude only suggests; small investment: Claude decides, a person checks a random sample and every early warning; engine changes and open names wait for a person); disagreement in the sample suspends Claude's final say above a limit; "wrong company" marks from a person become answer-key labels through a pull request; an outcome set for the flag rule | Lesson note: a golden set that grows from use, and a judge that earns its autonomy |
+| **D. Feedback loop** (after B step 1 merges) | `erm/store.py` (new marks table), a new `mark_alert` tool in `erm/lender_tools.py` (after A merges), `data/eval/` person labels, `eval/offline.py` | Three-way mark on each alert; Claude as judge under `evals/alert_review.yaml` (large investment: a person decides, Claude only suggests; small investment: Claude decides, a person checks a random sample and every early warning; engine changes and open names wait for a person); disagreement in the sample suspends Claude's final say above a limit; "wrong company" marks from a person become person labels in `data/eval/person_labels.csv` through a pull request, tested by `make evals`; an outcome set for the flag rule | Lesson note: a golden set that grows from use, and a judge that earns its autonomy |
 
 ## Merge order
 
@@ -140,13 +140,17 @@ Files: `tracker/__init__.py`, `tracker/server.py`, `tracker/portfolios.json`, `t
 Files: `tracker/record_demo.py`, `tracker/README.md`, `tracker/recordings/check-portfolio.json`, `tracker/recordings/check-pasted.json`, `tests/test_tracker_recording.py`, `docs/learn/04-two-servers-one-assistant.md`
 
 ### M1. Merge follow-ups for B and C
-Files: `plans/portfolio-risk-loop.md`, `Makefile`, `.gitignore`, `CLAUDE.md`
+Files: `Makefile`, `.gitignore`, `CLAUDE.md`
+
+The drift tool never counts the plan or its log as changed, so a step that edits the plan doesn't list it.
 
 ### D1. Marks on alerts, the review policy, and Claude as judge
-Files: `erm/store.py`, `erm/alert_review.py`, `erm/alert_judge.py`, `evals/alert_review.yaml`, `tests/test_alert_marks.py`, `plans/portfolio-risk-loop.md`
+Files: `erm/store.py`, `erm/alert_review.py`, `erm/alert_judge.py`, `evals/alert_review.yaml`, `tests/test_alert_marks.py`
 
-### D2. Person marks into the answer key, and the outcome set
-Files: `data/eval/answer_key.csv`, `eval/offline.py`, `tests/test_offline_eval.py`
+### D2. Person labels that `make evals` tests, and the outcome set
+Files: `eval/person_labels.py`, `eval/alert_outcomes.py`, `eval/offline.py`, `data/eval/person_labels.csv`, `tests/test_person_labels.py`
+
+Person labels go to their own file, not into `data/eval/answer_key.csv`. Every answer-key pair is Claude's and comes from a fixed pool with stored scores; a person's label is tested live against the engine instead. Keeping them apart also keeps person and Claude labels from mixing.
 
 ### D3. Quarterly report and lesson note 08
 Files: `eval/alert_report.py`, `docs/learn/08-golden-set-from-use.md`

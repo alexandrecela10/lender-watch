@@ -1,7 +1,8 @@
 """Offline eval gate: replay stored judge verdicts and the exact-name rule against the answer key.
 
 Scores method `e_exact_name_rule_then_judge` from eval/compare.py at pair level and exits 1 when precision or
-recall falls below evals/thresholds.yaml. No network, no API key, no judge calls: verdicts come from
+recall falls below evals/thresholds.yaml, or when the engine still links a pair a person marked "wrong company"
+(data/eval/person_labels.csv, see eval/person_labels.py). No network, no API key, no judge calls: verdicts come from
 data/eval/judge_results.csv.
 
 Usage: uv run python -m eval.offline [--answer-key PATH] [--thresholds PATH]
@@ -17,6 +18,7 @@ import pandas as pd
 import yaml
 
 from erm.match.rules import is_clear_exact
+from eval import person_labels
 from eval.compare import pair_features, score
 
 ANSWER_KEY = "data/eval/answer_key.csv"
@@ -75,8 +77,21 @@ def run(answer_key: str = ANSWER_KEY, thresholds: str = THRESHOLDS) -> int:
     print(f"precision   {p:.3f}  threshold {limits['pair_precision']:.2f}")
     print(f"recall      {rc:.3f}  threshold {limits['pair_recall']:.2f}")
     print(f"tp {r['tp']}  fp {r['fp']}  fn {r['fn']}")
+    n, wrong = person_label_check()
+    print(person_labels.report(n, wrong))
+    ok = ok and not wrong
     print("PASS" if ok else "FAIL")
     return 0 if ok else 1
+
+
+def person_label_check() -> tuple[int, list[dict]]:
+    """Pairs a person marked "wrong company" that the engine still links. Builds no engine while there are none."""
+    from pathlib import Path
+
+    from erm import runs
+
+    full = Path(runs.ROOT / "data" / "holdings_clean.parquet").exists()
+    return person_labels.check(runs.full_engine if full else runs.public_engine)
 
 
 def main() -> None:
