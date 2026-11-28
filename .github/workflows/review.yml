@@ -25,9 +25,7 @@ jobs:
         if: steps.key.outputs.present == 'true'
         with:
           fetch-depth: 1
-      # Pinned to the last version that ran here (8 Nov 2026). @v1 moved to 4411a9e, which stops on its first
-      # call with no error text and no tokens used. The same key passes the live and tool-choice checks.
-      - uses: anthropics/claude-code-action@61a9c274fa7110a66dfafc1bbbced03833eb25fe # v1, 8 Nov 2026
+      - uses: anthropics/claude-code-action@v1
         if: steps.key.outputs.present == 'true'
         with:
           anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
