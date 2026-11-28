@@ -7,7 +7,10 @@ The owner of each answer is set by the server, never by the caller.
 
 from __future__ import annotations
 
+import json
 from collections.abc import Callable
+
+from mcp_types import CallToolResult, TextContent
 
 from erm import assist, telemetry
 from erm.api import Engine
@@ -25,7 +28,8 @@ names differently.
 `companies`: up to {max_names} items, each {{name, sector?, sponsor?}}. `as_of`: a quarter-end date such as
 2026-03-31, or leave it out for the latest quarter.
 
-Returns one row per company: flag, the name lenders use, value as % of the amount owed, change in a quarter, every
+Returns first a short table, worst first: flag, value, change, quarter and filing link per company. Show it as it
+is. Then one row per company as JSON: flag, the name lenders use, value as % of the amount owed, change in a quarter, every
 loan with its lender, filing link and filing row, and `to_confirm` for names a person must settle. Every row says its
 quarter (`as_of`), data version and rule version.
 
@@ -43,6 +47,86 @@ write a copy beside it ending in _lenders.xlsx: the same sheet with lender colum
 its filing link. The original is not changed. Use when the person points to a file rather than pasting names."""
 
 
+FLAG_ORDER = {"Flagged": 0, "Worth a look": 1, "Not flagged": 2}
+
+
+def _rank(row: dict) -> tuple:
+    """Worst first: flag level, then the lowest value. Rows without numbers go last, open matches before none."""
+    if row["value_pct"] is None:
+        return (3, 0 if row["to_confirm"] else 1, 0.0)
+    return (FLAG_ORDER.get(row["flag"], 3), 0, row["value_pct"])
+
+
+def _cell(value: object) -> str:
+    return str(value).replace("|", "/").replace("\n", " ")
+
+
+def summary(result: dict) -> str:
+    """The first lines Claude reads: a ranked Markdown table of what check_list returned.
+
+    Only sorts and formats. Every number is copied from `result`, never computed here.
+    """
+    counts, rows = result["counts"], result["rows"]
+    lines = [
+        (
+            f"Lender Watch, quarter ending {result['as_of']} "
+            f"(change against {result['compared_with'] or 'no earlier quarter'}). "
+            f"{counts['names']} names: {counts['flagged']} flagged, {counts['to_confirm']} matches to confirm, "
+            f"{counts['no_source_found']} with no lender data."
+        ),
+        (
+            "Worst first. Value is the lenders' own estimate as % of the amount owed, size-weighted. "
+            "Show these numbers as they are."
+        ),
+        "",
+        "| # | Company | Flag | Value | Change in a quarter | Quarter | To confirm | Filing |",
+        "|---|---|---|---|---|---|---|---|",
+    ]
+    for i, row in enumerate(sorted(rows, key=_rank), start=1):
+        has_numbers = row["value_pct"] is not None
+        link = row["filing_url"] or next(
+            (c["filing_url"] for c in row["to_confirm"] if c.get("filing_url")), None
+        )
+        change = row["change"]
+        lines.append(
+            "| "
+            + " | ".join(
+                _cell(c)
+                for c in (
+                    i,
+                    row["name"],
+                    row["flag"] if has_numbers else row["result"],
+                    f"{row['value_pct']}%" if has_numbers else "",
+                    ""
+                    if not has_numbers
+                    else "no earlier quarter"
+                    if change is None
+                    else f"{change:+} pts",
+                    row["as_of"],
+                    len(row["to_confirm"]) or "",
+                    link or "none",
+                )
+            )
+            + " |"
+        )
+    lines += [
+        "",
+        "Full rows follow as JSON: every loan with its lender, filing link and filing row.",
+    ]
+    return "\n".join(lines)
+
+
+def result_for_claude(result: dict) -> CallToolResult:
+    """The summary first, then the full rows. Structured content keeps the rows exactly as check_list made them."""
+    return CallToolResult(
+        content=[
+            TextContent(type="text", text=summary(result)),
+            TextContent(type="text", text=json.dumps(result, indent=2, default=str)),
+        ],
+        structured_content=result,
+    )
+
+
 def register(
     mcp,
     engine: Callable[[], Engine],
@@ -57,15 +141,19 @@ def register(
         name="check_lenders",
         description=CHECK_LENDERS.format(max_names=max_names),
     )
-    def check_lenders(companies: list[dict], as_of: str | None = None) -> dict:
-        return assist.check_list(
-            engine(),
-            companies,
-            PROFILE,
-            as_of=as_of,
-            owner=owner(),
-            source=source,
-            max_names=max_names,
+    def check_lenders(
+        companies: list[dict], as_of: str | None = None
+    ) -> CallToolResult:
+        return result_for_claude(
+            assist.check_list(
+                engine(),
+                companies,
+                PROFILE,
+                as_of=as_of,
+                owner=owner(),
+                source=source,
+                max_names=max_names,
+            )
         )
 
     @mcp.tool(name="confirm_match", description=CONFIRM_MATCH)
