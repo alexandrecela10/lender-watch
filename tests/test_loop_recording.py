@@ -72,13 +72,16 @@ def test_no_key_and_no_local_paths_in_the_recording():
         and "ANTHROPIC_API_KEY" not in text
         and "sk-ant" not in text
     )
+    # The repo's key scan reads a diff on stdin: feed every line as if added, as the pre-commit hook does.
+    as_diff = "".join(f"+{line}\n" for line in text.splitlines())
     scan = subprocess.run(
-        ["bash", str(ROOT / "scripts/scan-secrets.sh"), str(record_loop.RECORDING)],
-        check=False,
+        ["bash", str(ROOT / "scripts/scan-secrets.sh")],
+        input=as_diff,
         capture_output=True,
         text=True,
+        check=True,
     )
-    assert scan.returncode == 0
+    assert scan.stdout.strip() == "0"
 
 
 def test_replay_needs_no_network():

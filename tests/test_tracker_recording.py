@@ -35,7 +35,8 @@ def test_only_the_three_allowed_tools_were_called():
 
 def test_no_secrets_or_local_paths_in_any_recording():
     files = sorted(record_demo.RECORDING.parent.glob("*.json"))
-    assert len(files) == 2  # the fetched run and the pasted run of lesson note 04
+    # the fetched run and the pasted run of lesson note 04, and the end-to-end loop (tracker/record_loop.py)
+    assert len(files) == 3
     for f in files:
         text = f.read_text()
         # The repo's own key scan (the one the pre-commit hook runs), fed every line as if added.
