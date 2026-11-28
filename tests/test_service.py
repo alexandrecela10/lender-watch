@@ -5,6 +5,7 @@ Spec checks 1, 2, 4, 11 (hosted), 14 and 15. Uses a stand-in provider with its o
 
 import io
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -157,6 +158,41 @@ def test_hosted_tool_list_is_exactly_two(client):
         "check_lenders",
         "confirm_match",
     ]
+
+
+def rpc(client, method, params=None):
+    body = {"jsonrpc": "2.0", "id": 1, "method": method, "params": params or {}}
+    r = client.post("/mcp", headers={**MCP_HEADERS, **fp.bearer()}, json=body)
+    return r.json()["result"]
+
+
+def test_chat_table_is_offered_as_an_mcp_app(client):
+    """Clients that render MCP Apps get the table page; the tool points at it; the page calls nothing outside."""
+    # Claude renders from the tool's _meta.ui.resourceUri. The SDK leaves the server's `extensions` capability out
+    # on protocol 2025-11-25 and older, so it isn't asserted here.
+    tool = next(
+        t for t in rpc(client, "tools/list")["tools"] if t["name"] == "check_lenders"
+    )
+    assert tool["_meta"]["ui"]["resourceUri"] == "ui://lender-watch/table.html"
+    page = rpc(client, "resources/read", {"uri": "ui://lender-watch/table.html"})
+    content = page["contents"][0]
+    assert content["mimeType"] == "text/html;profile=mcp-app"
+    assert "ui/notifications/tool-result" in content["text"]
+    assert not re.search(
+        r"https?://", content["text"]
+    )  # no outside script, font or call
+
+
+def test_check_lenders_sends_the_ranked_order_and_the_text_table_first(client):
+    companies = [{"name": n} for n in DEMO]
+    result = mcp_call(client, "check_lenders", {"companies": companies}, fp.bearer())
+    result = result.json()["result"]
+    rows = result["structuredContent"]["rows"]
+    order = result["_meta"]["ranked"]
+    assert sorted(order) == list(range(len(rows)))
+    assert rows[order[0]]["flag"] == "Flagged"
+    assert rows[order[-1]]["value_pct"] is None
+    assert result["content"][0]["text"].startswith("Lender Watch, quarter ending")
 
 
 def test_a_confirmation_is_kept_for_that_person_only(client):

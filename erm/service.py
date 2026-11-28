@@ -98,7 +98,7 @@ def create_app(
     resource = f"{base_url}/mcp"
     metadata_url = f"{base_url}/.well-known/oauth-protected-resource/mcp"
 
-    mcp = MCPServer(lender_tools.SERVER_NAME)
+    mcp = MCPServer(lender_tools.SERVER_NAME, extensions=[lender_tools.table_app()])
     lender_tools.register(
         mcp,
         engine=lambda: engine,
