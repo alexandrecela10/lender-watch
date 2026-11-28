@@ -14,3 +14,7 @@ One row per build step. A departure is a file the step changed that its plan ste
 | 2026-11-28 | D2 | none | none |
 | 2026-11-28 | D3 | none | none |
 | 2026-11-28 | D4 | none | none |
+| 2026-11-28 | A0 | none | `plans/portfolio-risk-loop-drift.md` |
+| 2026-11-28 | A1 | `tests/test_assist.py` | `plans/portfolio-risk-loop-drift.md` |
+| 2026-11-28 | A2 | none | `plans/portfolio-risk-loop-drift.md`, `tests/test_lender_tools.py` |
+| 2026-11-28 | A3 | `tests/test_lender_tools.py` | `plans/portfolio-risk-loop-drift.md` |

@@ -12,6 +12,9 @@ Routes:
 
 Hosted mode (LW_AUTH_ISSUER set): public data only, no AI judge, no key, and nothing from a list is kept: only a
 person's confirmation, under their own sign-in. Local mode: no sign-in, and it refuses to listen beyond 127.0.0.1.
+Demo mode (LW_DEMO=1): public data only, no AI judge, no sign-in, nothing saved, so no confirm_match tool and no
+/api/confirm. Every check_lenders answer starts with a notice that the names left the person's computer. It may
+listen beyond 127.0.0.1 because it holds nothing private. Run: LW_DEMO=1 LW_HOST=0.0.0.0 uv run python -m erm.service
 """
 
 from __future__ import annotations
@@ -46,6 +49,7 @@ PUBLIC_HOLDINGS = ROOT / "data/public/holdings.parquet"
 FULL_HOLDINGS = ROOT / "data/holdings_clean.parquet"
 SEED = ROOT / "data/public/decisions.sqlite"
 MAX_NAMES = 50
+DEMO = "demo"  # the owner of every demo call; nothing is saved under it
 PROTECTED = ("/mcp", "/api/check", "/api/confirm", "/api/inspect", "/api/measure")
 LOCAL_HOSTS = ("127.0.0.1", "localhost")
 
@@ -63,15 +67,18 @@ def current_owner() -> str:
     return owner
 
 
+def holdings_for(public: bool) -> Path:
+    """Hosted and demo: the public filings only. On this computer: the full set when it exists."""
+    return PUBLIC_HOLDINGS if public or not FULL_HOLDINGS.exists() else FULL_HOLDINGS
+
+
 def build_engine(data_dir: Path, hosted: bool) -> Engine:
-    """Hosted: public filings, saved answers on the persistent disk, nothing automated stored."""
+    """Hosted or demo: public filings, saved answers on the persistent disk, nothing automated stored."""
     data_dir.mkdir(parents=True, exist_ok=True)
     store = data_dir / "decisions.sqlite"
     if not store.exists():
         shutil.copy(SEED, store)
-    holdings = (
-        PUBLIC_HOLDINGS if hosted or not FULL_HOLDINGS.exists() else FULL_HOLDINGS
-    )
+    holdings = holdings_for(hosted)
     engine = Engine(
         holdings_path=str(holdings),
         store_path=str(store),
@@ -89,22 +96,29 @@ def create_app(
     data_dir: Path,
     engine: Engine | None = None,
     post_token=None,
+    demo: bool = False,
 ) -> Starlette:
-    """The whole service. `engine` and `post_token` are for tests."""
+    """The whole service. `engine` and `post_token` are for tests. `demo`: the public demo, see the module notes."""
     hosted = auth is not None
-    engine = engine or build_engine(data_dir, hosted)
+    if hosted and demo:
+        raise ValueError("The demo has no sign-in. Unset LW_AUTH_ISSUER or LW_DEMO.")
+    engine = engine or build_engine(data_dir, hosted or demo)
+    if demo and engine.client is not None:
+        raise ValueError("The demo never sends names to the AI judge.")
     verifier = Verifier(auth) if hosted else None
     base_url = base_url.rstrip("/")
     resource = f"{base_url}/mcp"
     metadata_url = f"{base_url}/.well-known/oauth-protected-resource/mcp"
 
-    mcp = MCPServer(lender_tools.SERVER_NAME)
+    mcp = MCPServer(lender_tools.SERVER_NAME, extensions=[lender_tools.table_app()])
     lender_tools.register(
         mcp,
         engine=lambda: engine,
         owner=current_owner,
         source="service_mcp",
         max_names=MAX_NAMES,
+        with_confirm=not demo,
+        notice=lender_tools.DEMO_NOTICE if demo else None,
     )
     host = urlparse(base_url).netloc
     mcp_app = mcp.streamable_http_app(
@@ -137,7 +151,8 @@ def create_app(
         return JSONResponse(
             {
                 "product": "Lender Watch",
-                "mode": "hosted" if hosted else "local",
+                "mode": "demo" if demo else "hosted" if hosted else "local",
+                "notice": lender_tools.DEMO_NOTICE if demo else None,
                 "auth_required": hosted,
                 "authorize_url": auth.authorize_url if hosted else None,
                 "client_id": auth.excel_client_id if hosted else None,
@@ -180,6 +195,11 @@ def create_app(
 
     async def confirm(request: Request) -> Response:
         """A person's answer, then that company worked out again, so the panel can update its row."""
+        if demo:
+            return JSONResponse(
+                {"error": "The public demo saves nothing, so answers can't be kept."},
+                status_code=404,
+            )
         body = await request.json()
         owner = current_owner()
         name = str(body["name"])
@@ -203,7 +223,7 @@ def create_app(
 
     async def measure(request: Request) -> Response:
         """The prototype's measures. On this computer only: the hosted service never loads synthetic data."""
-        if hosted:
+        if hosted or demo:
             return JSONResponse(
                 {"error": "Measures run on this computer only."}, status_code=404
             )
@@ -244,7 +264,8 @@ def create_app(
     @contextlib.asynccontextmanager
     async def lifespan(_app):
         async with mcp_app.router.lifespan_context(mcp_app):
-            log.info("service_ready", extra={"source": "hosted" if hosted else "local"})
+            mode = "demo" if demo else "hosted" if hosted else "local"
+            log.info("service_ready", extra={"source": mode})
             yield
 
     app = Starlette(
@@ -263,21 +284,24 @@ def create_app(
         ],
         lifespan=lifespan,
     )
-    return RequestLog(SignIn(app, verifier, metadata_url))
+    return RequestLog(SignIn(app, verifier, metadata_url, DEMO if demo else LOCAL))
 
 
 class SignIn:
     """Checks the token on protected routes and puts the signed-in person on the request. Local mode: "local"."""
 
-    def __init__(self, app, verifier: Verifier | None, metadata_url: str):
+    def __init__(
+        self, app, verifier: Verifier | None, metadata_url: str, unsigned: str = LOCAL
+    ):
         self.app, self.verifier, self.metadata_url = app, verifier, metadata_url
+        self.unsigned = unsigned  # the owner when sign-in is off: "local", or "demo"
 
     async def __call__(self, scope, receive, send):
         if scope["type"] != "http":
             return await self.app(scope, receive, send)
         path = scope["path"]
         if self.verifier is None:
-            owner = LOCAL
+            owner = self.unsigned
         elif path.startswith(PROTECTED):
             headers = dict(scope["headers"])
             raw = headers.get(b"authorization")
@@ -345,10 +369,13 @@ def main() -> None:
     import uvicorn
 
     telemetry.configure()
+    demo = os.environ.get("LW_DEMO") == "1"
+    if demo and os.environ.get("LW_AUTH_ISSUER"):
+        raise SystemExit("The demo has no sign-in. Unset LW_AUTH_ISSUER or LW_DEMO.")
     auth = AuthConfig.from_env()
     host = os.environ.get("LW_HOST", "127.0.0.1")
     port = int(os.environ.get("LW_PORT", "8770"))
-    if auth is None and host not in LOCAL_HOSTS:
+    if auth is None and not demo and host not in LOCAL_HOSTS:
         raise SystemExit(
             f"Refusing to listen on {host} without sign-in. Set LW_AUTH_ISSUER, or use 127.0.0.1."
         )
@@ -358,7 +385,7 @@ def main() -> None:
     scheme = "https" if tls else "http"
     base_url = os.environ.get("LW_BASE_URL", f"{scheme}://localhost:{port}")
     data_dir = Path(os.environ.get("LW_DATA_DIR", str(Path.home() / ".erm/service")))
-    app = create_app(auth, base_url, data_dir)
+    app = create_app(auth, base_url, data_dir, demo=demo)
     ssl = {}
     if tls and not (Path(tls) / "localhost.crt").exists():
         raise SystemExit(
@@ -369,7 +396,9 @@ def main() -> None:
             "ssl_certfile": str(Path(tls) / "localhost.crt"),
             "ssl_keyfile": str(Path(tls) / "localhost.key"),
         }
-    print(f"Lender Watch is ready: {base_url}", flush=True)
+    print(
+        f"Lender Watch {'public demo ' if demo else ''}is ready: {base_url}", flush=True
+    )
     uvicorn.run(app, host=host, port=port, access_log=False, log_config=None, **ssl)
 
 

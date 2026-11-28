@@ -15,6 +15,8 @@ import pytest
 
 from app.desk import assistant
 from app.desk.server import Desk, demo_workbook
+from mcp_types import CallToolResult
+
 from erm import assist, mcp_server, telemetry
 from erm.api import Engine
 from erm.connectors.bdc import PROFILE
@@ -183,7 +185,14 @@ def test_inspect_sheets_takes_rows_or_a_file(tmp_path):
 
 
 def _tool(name):
-    return mcp_server.mcp._tool_manager.get_tool(name).fn
+    """The tool as Python. check_lenders answers with a summary plus its rows; the rows are its structured content."""
+    fn = mcp_server.mcp._tool_manager.get_tool(name).fn
+
+    def call(*args, **kwargs):
+        out = fn(*args, **kwargs)
+        return out.structured_content if isinstance(out, CallToolResult) else out
+
+    return call
 
 
 def test_local_server_is_lender_watch_with_three_tools():

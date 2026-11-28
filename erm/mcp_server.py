@@ -15,7 +15,7 @@ from erm.api import Engine, default_client
 from erm.assist import MAX_NAMES
 from erm.store import LOCAL
 
-mcp = MCPServer(lender_tools.SERVER_NAME)
+mcp = MCPServer(lender_tools.SERVER_NAME, extensions=[lender_tools.table_app()])
 _engine: Engine | None = None
 
 
