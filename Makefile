@@ -1,4 +1,4 @@
-.PHONY: test lint evals run desk excel mcp service hooks dev prod prod-down rollback approve-prod rehearse-rollback
+.PHONY: test lint evals run desk excel mcp tracker tracker-demo service hooks dev prod prod-down rollback approve-prod rehearse-rollback
 
 test:
 	uv run pytest
@@ -34,6 +34,14 @@ service:
 
 mcp:
 	uv run python -m erm.mcp_server
+
+# The stand-in portfolio tracker, its own MCP server over stdin (public names, synthetic sizes).
+tracker:
+	uv run python -m tracker.server
+
+# Replays the saved run of Claude using the tracker, then Lender Watch. No network, no key.
+tracker-demo:
+	uv run python -m tracker.record_demo --replay
 
 # Installs the git pre-commit key scan, so commits made outside Claude Code are checked too.
 hooks:

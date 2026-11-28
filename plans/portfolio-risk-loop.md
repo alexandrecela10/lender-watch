@@ -105,6 +105,54 @@ Each stream passes the playbook's six stages. Each stage commits a file the next
 
 Two additions of ours, not in the playbook: every spec's exit criteria include a recorded Claude run of that step (so the demo builds up step by step), and the Maintain stage's feedback grows the golden set.
 
+## Build steps
+
+One section per step, so `eval.plan_drift` can compare each commit with its planned files. B1 to C2 were written after the build, from the session briefs and the commits (added 2026-11-28).
+
+### A0. Correct the watchlist intent
+Files: `intent/watchlist-in-chat.md`
+
+### A1. Ranked summary first in the tool result
+Files: `erm/lender_tools.py`, `tests/test_lender_tools.py`
+
+### A2. Table shown in chat
+Files: `erm/lender_tools.py`, `erm/mcp_server.py`, `docs/learn/02-tool-descriptions.md`, `docs/learn/03-structured-output-and-mcp-apps.md`
+
+### A3. Public demo mode for the hosted service
+Files: `erm/service.py`, `tests/test_service.py`, `docs/learn/05-hosted-mcp-sign-in.md`
+
+### B1. Save and load runs
+Files: `erm/runs.py`, `tests/test_runs.py`, `tests/fixtures/runs/fixture-2026q1.json`, `tests/fixtures/runs/fixture-2026q2.json`, `.gitignore`
+
+### B2. Compare two runs
+Files: `erm/changes.py`, `tests/test_changes.py`
+
+### B3. Scheduled run and email digest
+Files: `erm/watch.py`, `erm/digest.py`, `tests/test_digest_and_watch.py`
+
+### B4. Lesson notes 06 and 07
+Files: `docs/learn/06-code-decides-what-changed.md`, `docs/learn/07-notifications-and-mcp-events.md`
+
+### C1. Stand-in tracker server
+Files: `tracker/__init__.py`, `tracker/server.py`, `tracker/portfolios.json`, `tests/test_tracker.py`, `docs/learn/01-what-an-mcp-server-is.md`
+
+### C2. Recorded run of Claude using both servers
+Files: `tracker/record_demo.py`, `tracker/README.md`, `tracker/recordings/check-portfolio.json`, `tracker/recordings/check-pasted.json`, `tests/test_tracker_recording.py`, `docs/learn/04-two-servers-one-assistant.md`
+
+### M1. Merge follow-ups for B and C
+Files: `plans/portfolio-risk-loop.md`, `Makefile`, `.gitignore`, `CLAUDE.md`
+
+### D1. Marks on alerts, from a person or Claude as judge
+Files: `erm/store.py`, `erm/lender_tools.py`, `evals/alert_review.yaml`, `tests/test_alert_marks.py`
+
+### D2. Person marks into the answer key, and the outcome set
+Files: `data/eval/answer_key.csv`, `eval/offline.py`, `tests/test_offline_eval.py`
+
+### D3. Quarterly report and lesson note 08
+Files: `eval/alert_report.py`, `docs/learn/08-golden-set-from-use.md`
+
+D's file names are provisional; its session confirms them before building.
+
 ## Checks at every merge
 
 `make test`, `make lint`, `make evals`. `make tool-choice` when a tool description changes (about $0.25). The drift log, `uv run python -m eval.plan_drift plans/portfolio-risk-loop.md <step>`, after each commit.
