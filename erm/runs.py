@@ -168,7 +168,7 @@ def public_engine():
     )
 
 
-def _full_engine():
+def full_engine():
     from erm.api import Engine
 
     return Engine()
@@ -191,7 +191,7 @@ def main(argv: list[str] | None = None) -> None:
     )
     a = ap.parse_args(argv)
 
-    engine = public_engine() if a.public else _full_engine()
+    engine = public_engine() if a.public else full_engine()
     rows = read_list(a.list_path)
     result_run = check_and_make_run(
         engine,
