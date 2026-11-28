@@ -5,3 +5,4 @@ One row per build step. A departure is a file the step changed that its plan ste
 | Date | Step | Changed, not planned | Planned, not changed |
 |---|---|---|---|
 | 2026-11-28 | B1 (files from the session brief; plan has no `### B1.` section) | none | none |
+| 2026-11-28 | B2 (files from the session brief; plan has no `### B2.` section) | none | none |
