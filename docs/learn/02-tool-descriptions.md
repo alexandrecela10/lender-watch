@@ -30,7 +30,7 @@ Question: "Check these 6 portfolio companies for lender stress." Claude calls `c
       ...
 ```
 
-**With.** The first text block is now this table (real output). The same JSON follows as a second block, and as `structuredContent`, unchanged:
+**With.** The first text block is now this table (real output). The rows follow unchanged as a second block and in `structuredContent`. Since step 3, the structured content also starts with the same table, one line per item, because Claude Code passes the model only the structured content (lesson 05):
 
 ```
 Lender Watch, quarter ending 2026-06-30 (change against 2026-03-31). 6 names: 2 flagged, 3 matches to confirm, 1 with no lender data.

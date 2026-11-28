@@ -7,10 +7,10 @@ Stream A, step 2. Date: 2026-11-28. Data: the public sample, `data/demo/sample_l
 A tool's answer can carry three things at once:
 
 - **Text** (`content`). What Claude reads, and what any client can show.
-- **Structured content** (`structuredContent`). The same answer as data, for code to read. Lender Watch's rows live here, unchanged.
+- **Structured content** (`structuredContent`). The same answer as data, for code to read. Lender Watch's rows live here, unchanged, after the ranked table and order.
 - **A page** (MCP Apps). The tool says "show this answer with my page" by pointing at a `ui://` address. A client that supports it loads the page in a sealed frame inside the chat and passes it the answer. A client that doesn't support it reads the text instead.
 
-The page is a viewer, not a calculator. It lays out the rows the engine returned, in the order the engine chose (`_meta.ranked`). It makes no network call, so it can't fetch or change a number.
+The page is a viewer, not a calculator. It lays out the rows the engine returned, in the order the engine chose (`ranked`, a list of row positions in the structured content). It makes no network call, so it can't fetch or change a number.
 
 Example: KnowBe4 at 78.0%, down 11.3 points, with its filing link. In Claude Desktop the analyst sees that as row 1 of a table. Had the client not supported MCP Apps, the analyst would see the same row as row 1 of the text table from lesson 02, not a paragraph Claude wrote.
 
