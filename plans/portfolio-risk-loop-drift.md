@@ -12,3 +12,4 @@ One row per build step. A departure is a file the step changed that its plan ste
 | 2026-11-28 | M1 | none | none (corrected: the step listed the plan, which the tool never counts) |
 | 2026-11-28 | D1 | none | none (corrected: the step listed the plan, which the tool never counts) |
 | 2026-11-28 | D2 | none | none |
+| 2026-11-28 | D3 | none | none |

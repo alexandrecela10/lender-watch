@@ -153,7 +153,7 @@ Files: `eval/person_labels.py`, `eval/alert_outcomes.py`, `eval/offline.py`, `da
 Person labels go to their own file, not into `data/eval/answer_key.csv`. Every answer-key pair is Claude's and comes from a fixed pool with stored scores; a person's label is tested live against the engine instead. Keeping them apart also keeps person and Claude labels from mixing.
 
 ### D3. Quarterly report and lesson note 08
-Files: `eval/alert_report.py`, `docs/learn/08-golden-set-from-use.md`
+Files: `eval/alert_report.py`, `docs/learn/08-golden-set-from-use.md`, `tests/test_alert_report.py`
 
 ### D4. Verdicts in the email digest and the scheduled run
 Files: `erm/digest.py`, `erm/watch.py`, `tests/test_digest_and_watch.py`
