@@ -122,18 +122,37 @@ def summary(result: dict) -> str:
     return "\n".join(lines)
 
 
-def result_for_claude(result: dict) -> CallToolResult:
-    """The summary first, then the full rows. Structured content keeps the rows exactly as check_list made them.
+DEMO_NOTICE = (
+    "Public demo of Lender Watch. The names you send left your computer and reached this server. Send only public "
+    "company names. Nothing you send is saved, and answers on matches to confirm can't be recorded here: the person "
+    "settles them in their own copy. Public SEC filings only."
+)
 
-    `_meta.ranked` carries the worst-first order, so the chat table shows it without ranking anything itself.
+
+def result_for_claude(result: dict, notice: str | None = None) -> CallToolResult:
+    """The notice and the ranked table first, then the rows exactly as check_list made them.
+
+    Some clients (Claude Code, observed 2026-11-28) pass the model only the structured content and drop the text
+    blocks. So the structured content leads with `notice`, `summary` (the table, one line per item) and `ranked`
+    (row positions, worst first, which the chat table uses). The text blocks repeat them for other clients.
     """
+    text = summary(result)
+    structured = {
+        **({"notice": notice} if notice else {}),
+        "summary": text.splitlines(),
+        "ranked": ranked(result["rows"]),
+        **result,
+    }
+    notes = [TextContent(type="text", text=notice)] if notice else []
     return CallToolResult(
         content=[
-            TextContent(type="text", text=summary(result)),
-            TextContent(type="text", text=json.dumps(result, indent=2, default=str)),
+            *notes,
+            TextContent(type="text", text=text),
+            TextContent(
+                type="text", text=json.dumps(structured, indent=2, default=str)
+            ),
         ],
-        structured_content=result,
-        meta={"ranked": ranked(result["rows"])},
+        structured_content=structured,
     )
 
 
@@ -188,7 +207,7 @@ function show(result) {
   if (!data || !data.rows) { document.getElementById("head").textContent =
     (result.content && result.content[0] && result.content[0].text) || "No result."; resize(); return; }
   const rows = data.rows, c = data.counts;
-  const order = (result._meta && result._meta.ranked) || rows.map((_, i) => i);
+  const order = data.ranked || rows.map((_, i) => i);
   document.getElementById("head").textContent = "Quarter ending " + data.as_of + ", change against " +
     (data.compared_with || "no earlier quarter") + ". " + c.names + " names: " + c.flagged + " flagged, " +
     c.to_confirm + " matches to confirm, " + c.no_source_found + " with no lender data. Worst first.";
@@ -253,8 +272,14 @@ def register(
     source: str,
     max_names: int,
     with_file_tool: bool = False,
+    with_confirm: bool = True,
+    notice: str | None = None,
 ) -> None:
-    """Add the tools to an MCP server. `owner` returns the signed-in person's id for the current call."""
+    """Add the tools to an MCP server. `owner` returns the signed-in person's id for the current call.
+
+    `with_confirm=False` leaves out the tool that saves a person's answer (the public demo has no sign-in).
+    `notice` goes first in every check_lenders answer.
+    """
 
     @mcp.tool(
         name="check_lenders",
@@ -273,16 +298,19 @@ def register(
                 owner=owner(),
                 source=source,
                 max_names=max_names,
-            )
+            ),
+            notice,
         )
 
-    @mcp.tool(name="confirm_match", description=CONFIRM_MATCH)
-    def confirm_match(
-        name: str, mention_key: str, same: bool, reason: str = ""
-    ) -> dict:
-        e = engine()
-        with telemetry.run(f"{source}_answer", judge_on=False):
-            return e.answer(name, mention_key, same, reason, owner=owner())
+    if with_confirm:
+
+        @mcp.tool(name="confirm_match", description=CONFIRM_MATCH)
+        def confirm_match(
+            name: str, mention_key: str, same: bool, reason: str = ""
+        ) -> dict:
+            e = engine()
+            with telemetry.run(f"{source}_answer", judge_on=False):
+                return e.answer(name, mention_key, same, reason, owner=owner())
 
     if with_file_tool:
 

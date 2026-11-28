@@ -96,4 +96,20 @@ def test_claude_reads_the_summary_first_and_gets_the_rows_unchanged():
     out = lender_tools.result_for_claude(RESULT)
     assert out.content[0].text == lender_tools.summary(RESULT)
     assert '"rows"' in out.content[1].text
-    assert out.structured_content is RESULT
+    data = out.structured_content
+    assert list(data)[:3] == ["summary", "ranked", "rows"]
+    assert data["summary"] == lender_tools.summary(RESULT).splitlines()
+    assert data["rows"] is RESULT["rows"] and data["counts"] is RESULT["counts"]
+
+
+def test_structured_content_alone_carries_notice_and_order():
+    """Claude Code shows the model only the structured content, so nothing may live only in the text blocks."""
+    data = lender_tools.result_for_claude(
+        RESULT, notice="Leaves your computer."
+    ).structured_content
+    assert list(data)[:3] == ["notice", "summary", "ranked"]
+    assert data["notice"] == "Leaves your computer."
+    assert [RESULT["rows"][i]["name"] for i in data["ranked"]][:2] == [
+        "Sinking Co",
+        "Pipe | Co",
+    ]

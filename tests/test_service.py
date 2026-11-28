@@ -188,7 +188,7 @@ def test_check_lenders_sends_the_ranked_order_and_the_text_table_first(client):
     result = mcp_call(client, "check_lenders", {"companies": companies}, fp.bearer())
     result = result.json()["result"]
     rows = result["structuredContent"]["rows"]
-    order = result["_meta"]["ranked"]
+    order = result["structuredContent"]["ranked"]
     assert sorted(order) == list(range(len(rows)))
     assert rows[order[0]]["flag"] == "Flagged"
     assert rows[order[-1]]["value_pct"] is None
@@ -326,3 +326,80 @@ def test_local_mode_refuses_to_listen_beyond_this_computer():
         r.returncode != 0
         and "Refusing to listen on 0.0.0.0 without sign-in" in r.stderr
     )
+
+
+@pytest.fixture(scope="module")
+def demo(engine):
+    app = service.create_app(
+        None, "https://demo.example", Path(tempfile.mkdtemp()), engine=engine, demo=True
+    )
+    with TestClient(app, base_url="https://demo.example") as c:
+        yield c
+
+
+def test_demo_needs_no_sign_in_and_offers_only_check_lenders(demo):
+    status = demo.get("/api/status").json()
+    assert (status["mode"], status["auth_required"]) == ("demo", False)
+    assert "left your computer" in status["notice"]
+    body = {"jsonrpc": "2.0", "id": 1, "method": "tools/list", "params": {}}
+    tools = demo.post("/mcp", headers=MCP_HEADERS, json=body).json()["result"]["tools"]
+    assert [t["name"] for t in tools] == ["check_lenders"]
+
+
+def test_demo_answer_starts_with_the_notice_then_the_table(demo):
+    companies = [{"name": n} for n in DEMO]
+    result = mcp_call(demo, "check_lenders", {"companies": companies}, {})
+    result = result.json()["result"]
+    assert not result.get("isError")
+    first, second = result["content"][0]["text"], result["content"][1]["text"]
+    assert first == service.lender_tools.DEMO_NOTICE
+    assert (
+        result["structuredContent"]["notice"] == first
+    )  # for clients that read only the structure
+    assert "left your computer" in first and "public company names" in first
+    assert second.startswith("Lender Watch, quarter ending")
+    assert len(result["structuredContent"]["rows"]) == len(DEMO)
+
+
+def test_demo_saves_nothing_and_has_no_measures(demo):
+    body = {"name": "Apex Group", "mention_key": "x", "same": False}
+    assert demo.post("/api/confirm", json=body).status_code == 404
+    assert demo.post("/api/measure", json={"measure": "x"}).status_code == 404
+    assert demo.get("/.well-known/oauth-protected-resource").status_code == 404
+
+
+def test_demo_reads_public_filings_only_and_refuses_the_judge(engine):
+    assert service.holdings_for(public=True) == service.PUBLIC_HOLDINGS
+    with pytest.raises(ValueError, match="judge"):
+        judged = Engine.__new__(Engine)
+        judged.client = object()
+        service.create_app(
+            None,
+            "https://demo.example",
+            Path(tempfile.mkdtemp()),
+            engine=judged,
+            demo=True,
+        )
+    with pytest.raises(ValueError, match="no sign-in"):
+        service.create_app(
+            fp.config(), fp.BASE, Path(tempfile.mkdtemp()), engine=engine, demo=True
+        )
+
+
+def test_demo_refuses_to_start_with_sign_in_set():
+    env = {
+        "LW_DEMO": "1",
+        "LW_AUTH_ISSUER": "https://issuer.example",
+        "PATH": "/usr/bin:/bin",
+        "HOME": str(Path.home()),
+    }
+    r = subprocess.run(
+        [sys.executable, "-m", "erm.service"],
+        check=False,
+        cwd=ROOT,
+        env=env,
+        capture_output=True,
+        text=True,
+        timeout=60,
+    )
+    assert r.returncode != 0 and "The demo has no sign-in" in r.stderr
