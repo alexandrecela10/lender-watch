@@ -44,6 +44,36 @@ CREATE = """CREATE TABLE IF NOT EXISTS {table} (
     PRIMARY KEY (owner, pair_id))"""
 
 
+VERDICTS = ("early_warning", "wrong_company", "not_stressed")
+MARK_COLUMNS = (
+    "alert_id, owner, verdict, decided_by, reason, policy_version, run_id, list_id, as_of, name, kind, "
+    "listed_as, filing_url, decided_at"
+)
+
+MARKS_TABLE = f"""CREATE TABLE IF NOT EXISTS marks ({MARK_COLUMNS.replace(",", " TEXT,")} TEXT,
+    PRIMARY KEY (alert_id, owner, decided_by))"""
+
+
+@dataclass(frozen=True)
+class Mark:
+    """A verdict on one alert. Kept apart from match answers: a mark never changes a number or a match."""
+
+    alert_id: str
+    owner: str
+    verdict: str  # early_warning, wrong_company or not_stressed
+    decided_by: str  # person or judge
+    reason: str
+    policy_version: str  # the review policy in force when it was made
+    run_id: str
+    list_id: str
+    as_of: str
+    name: str
+    kind: str  # the kind of change from erm/changes.py
+    listed_as: str  # the lender name(s) behind the alert, for a wrong-company mark
+    filing_url: str
+    decided_at: str
+
+
 class Store:
     def __init__(self, path: str | Path = "data/decisions.sqlite", wal: bool = False):
         Path(path).parent.mkdir(parents=True, exist_ok=True)
@@ -176,3 +206,52 @@ class Store:
                 (SHARED, owner, PERSON),
             ).fetchall()
         return [Decision(*r) for r in rows if names is None or r[1] in names]
+
+    def save_mark(self, mark: Mark) -> Mark:
+        """Keep one person mark and one judge mark per alert and owner. A judge mark never replaces a person's."""
+        if mark.verdict not in VERDICTS:
+            raise ValueError(f"unknown verdict: {mark.verdict}")
+        if mark.decided_by not in (PERSON, JUDGE):
+            raise ValueError(f"unknown decider: {mark.decided_by}")
+        if not mark.filing_url:
+            raise ValueError("a mark needs the alert's filing link")
+        if not mark.decided_at:
+            now = dt.datetime.now(dt.UTC).isoformat(timespec="seconds")
+            mark = Mark(**{**mark.__dict__, "decided_at": now})
+        with self.lock:
+            # Made on the first mark, so opening a store (such as the committed public seed) never changes it.
+            self.db.execute(MARKS_TABLE)
+            self.db.execute(
+                f"INSERT OR REPLACE INTO marks ({MARK_COLUMNS}) VALUES ({','.join('?' * 14)})",
+                tuple(mark.__dict__[c.strip()] for c in MARK_COLUMNS.split(",")),
+            )
+            self.db.commit()
+        return mark
+
+    def marks(
+        self,
+        owner: str = LOCAL,
+        alert_id: str | None = None,
+        as_of: str | None = None,
+    ) -> list[Mark]:
+        """Every mark for one owner, oldest first, optionally for one alert or one quarter."""
+        sql, args = f"SELECT {MARK_COLUMNS} FROM marks WHERE owner = ?", [owner]
+        if alert_id:
+            sql, args = sql + " AND alert_id = ?", args + [alert_id]
+        if as_of:
+            sql, args = sql + " AND as_of = ?", args + [as_of]
+        with self.lock:
+            has = self.db.execute(
+                "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'marks'"
+            ).fetchone()
+            if not has:
+                return []
+            rows = self.db.execute(
+                sql + " ORDER BY decided_at, alert_id", args
+            ).fetchall()
+        return [Mark(*r) for r in rows]
+
+    def final_mark(self, alert_id: str, owner: str = LOCAL) -> Mark | None:
+        """The verdict that counts: the person's if there is one, otherwise the judge's."""
+        found = {m.decided_by: m for m in self.marks(owner, alert_id=alert_id)}
+        return found.get(PERSON) or found.get(JUDGE)

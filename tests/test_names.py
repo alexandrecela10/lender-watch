@@ -35,7 +35,9 @@ def tool_names() -> set[str]:
 
 def test_skill_names_only_tools_that_exist():
     named = set(re.findall(r"`([a-z_]+)`", SKILL.read_text()))
-    tools_named = {n for n in named if n.startswith(("check_", "confirm_"))}
+    tools_named = {
+        n for n in named if n.startswith(("check_", "confirm_", "what_", "mark_"))
+    }
     assert tools_named == tool_names()
 
 

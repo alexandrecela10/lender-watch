@@ -15,6 +15,8 @@ import pytest
 
 from app.desk import assistant
 from app.desk.server import Desk, demo_workbook
+from mcp_types import CallToolResult
+
 from erm import assist, mcp_server, telemetry
 from erm.api import Engine
 from erm.connectors.bdc import PROFILE
@@ -183,13 +185,21 @@ def test_inspect_sheets_takes_rows_or_a_file(tmp_path):
 
 
 def _tool(name):
-    return mcp_server.mcp._tool_manager.get_tool(name).fn
+    """The tool as Python. check_lenders answers with a summary plus its rows; the rows are its structured content."""
+    fn = mcp_server.mcp._tool_manager.get_tool(name).fn
+
+    def call(*args, **kwargs):
+        out = fn(*args, **kwargs)
+        return out.structured_content if isinstance(out, CallToolResult) else out
+
+    return call
 
 
-def test_local_server_is_lender_watch_with_three_tools():
+def test_local_server_is_lender_watch_with_its_tools():
     names = sorted(t.name for t in mcp_server.mcp._tool_manager.list_tools())
     assert mcp_server.mcp.name == "lender-watch"
-    # Lender Watch's three tools, plus the prototype's tools, which exist on this computer only.
+    # Lender Watch's three tools, the loop's two (what_changed, mark_alert), plus the prototype's tools, all of
+    # which exist on this computer only. The hosted service keeps exactly two (tests/test_service.py).
     assert names == [
         "check_lenders",
         "check_lenders_in_file",
@@ -197,7 +207,9 @@ def test_local_server_is_lender_watch_with_three_tools():
         "confirm_match",
         "explain_change",
         "get_measure",
+        "mark_alert",
         "read_letter",
+        "what_changed",
     ]
 
 

@@ -8,6 +8,7 @@ data/raw/
 data/holdings.parquet
 data/*.parquet
 data/index.pkl
+data/index-*.pkl
 data/decisions.sqlite
 # Private or draft material, kept out of the public repo
 docs/archive/
@@ -21,3 +22,7 @@ data/demo/*_enriched.xlsx
 .claude/worktrees/
 data/metrics.sqlite
 tool-choice-summary.md
+
+# Saved runs and email digests hold company names: local only
+data/runs/
+data/outbox/

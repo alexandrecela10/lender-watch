@@ -1,0 +1,47 @@
+{
+  "about": "A stand-in portfolio tracking system for demos. Company names, sponsors and sectors are public. Investment sizes are synthetic: made up for the demo, not any investor's real position.",
+  "synthetic_fields": [
+    "investment_size_usd_m"
+  ],
+  "portfolios": [
+    {
+      "id": "demo-fund-i",
+      "name": "Demo Fund I",
+      "description": "The six names in data/demo/sample_list.csv, including one name that is not a real company.",
+      "companies": [
+        {"name": "KnowBe4", "sponsor": "Vista Equity Partners", "sector": "Security", "investment_size_usd_m": 42.0},
+        {"name": "Apex Group", "sponsor": "Genstar Capital", "sector": "Financial Services", "investment_size_usd_m": 8.5},
+        {"name": "Foundation", "sponsor": "Thoma Bravo", "sector": "Applications", "investment_size_usd_m": 3.0},
+        {"name": "Exabeam", "sponsor": "Thoma Bravo", "sector": "Cybersecurity", "investment_size_usd_m": 27.5},
+        {"name": "Anaplan", "sponsor": "Thoma Bravo", "sector": "Applications", "investment_size_usd_m": 61.0},
+        {"name": "Not A Real Company Xyzzy", "sponsor": null, "sector": null, "investment_size_usd_m": 1.5}
+      ]
+    },
+    {
+      "id": "demo-fund-ii",
+      "name": "Demo Fund II",
+      "description": "Six public sponsor-backed software companies that appear in BDC lender filings.",
+      "companies": [
+        {"name": "Zendesk", "sponsor": "Hellman & Friedman", "sector": "Applications", "investment_size_usd_m": 55.0},
+        {"name": "Medallia", "sponsor": "Thoma Bravo", "sector": "Applications", "investment_size_usd_m": 19.0},
+        {"name": "Pluralsight", "sponsor": "Vista Equity Partners", "sector": "Education Software", "investment_size_usd_m": 6.0},
+        {"name": "Cornerstone OnDemand", "sponsor": "Clearlake Capital", "sector": "Applications", "investment_size_usd_m": 33.0},
+        {"name": "Avalara", "sponsor": "Vista Equity Partners", "sector": "Financial Software", "investment_size_usd_m": 12.5},
+        {"name": "Proofpoint", "sponsor": "Thoma Bravo", "sector": "Cybersecurity", "investment_size_usd_m": 48.0}
+      ]
+    },
+    {
+      "id": "demo-fund-iii",
+      "name": "Demo Fund III",
+      "description": "The same public companies as Demo Fund I plus Proofpoint, with a small Anaplan position, so the review policy lets Claude give a verdict on its own. Sizes are synthetic.",
+      "companies": [
+        {"name": "KnowBe4", "sponsor": "Vista Equity Partners", "sector": "Security", "investment_size_usd_m": 42.0},
+        {"name": "Exabeam", "sponsor": "Thoma Bravo", "sector": "Cybersecurity", "investment_size_usd_m": 27.5},
+        {"name": "Anaplan", "sponsor": "Thoma Bravo", "sector": "Applications", "investment_size_usd_m": 6.0},
+        {"name": "Apex Group", "sponsor": "Genstar Capital", "sector": "Financial Services", "investment_size_usd_m": 8.5},
+        {"name": "Foundation", "sponsor": "Thoma Bravo", "sector": "Applications", "investment_size_usd_m": 3.0},
+        {"name": "Proofpoint", "sponsor": "Thoma Bravo", "sector": "Cybersecurity", "investment_size_usd_m": 48.0}
+      ]
+    }
+  ]
+}

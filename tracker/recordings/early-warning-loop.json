@@ -1,0 +1,146 @@
+{
+  "recorded_at": "2026-11-28T20:12:43Z",
+  "how": "Claude Agent SDK, two turns, the second a scripted verdict. Replay: uv run python -m tracker.record_loop --replay",
+  "model": "claude-sonnet-5-5",
+  "turns_asked": [
+    "What changed at the companies in my portfolio Demo Fund III since last quarter? I want the early warnings.",
+    "Mark the Anaplan alert as not stressed: the lower value comes from one lender's amended term loan, not from trouble at the company. (This is a scripted demo verdict, not a real analyst's.)"
+  ],
+  "question": "What changed at the companies in my portfolio Demo Fund III since last quarter? I want the early warnings.",
+  "servers": {
+    "tracker": "python -m tracker.server",
+    "lender-watch": "python -m erm.mcp_server"
+  },
+  "allowed_tools": [
+    "mcp__tracker__list_portfolios",
+    "mcp__tracker__get_portfolio",
+    "mcp__lender-watch__check_lenders",
+    "mcp__lender-watch__what_changed",
+    "mcp__lender-watch__mark_alert"
+  ],
+  "steps": [
+    {
+      "type": "user",
+      "text": "What changed at the companies in my portfolio Demo Fund III since last quarter? I want the early warnings."
+    },
+    {
+      "type": "tool_call",
+      "tool": "mcp__tracker__list_portfolios",
+      "input": {}
+    },
+    {
+      "type": "tool_result",
+      "tool": "mcp__tracker__list_portfolios",
+      "is_error": false,
+      "text": "{\n  \"portfolios\": [\n    {\n      \"id\": \"demo-fund-i\",\n      \"name\": \"Demo Fund I\",\n      \"companies\": 6\n    },\n    {\n      \"id\": \"demo-fund-ii\",\n      \"name\": \"Demo Fund II\",\n      \"companies\": 6\n    },\n    {\n      \"id\": \"demo-fund-iii\",\n      \"name\": \"Demo Fund III\",\n      \"companies\": 6\n    }\n  ]\n}"
+    },
+    {
+      "type": "tool_call",
+      "tool": "mcp__tracker__get_portfolio",
+      "input": {
+        "portfolio_id": "demo-fund-iii"
+      }
+    },
+    {
+      "type": "tool_result",
+      "tool": "mcp__tracker__get_portfolio",
+      "is_error": false,
+      "text": "{\n  \"id\": \"demo-fund-iii\",\n  \"name\": \"Demo Fund III\",\n  \"description\": \"The same public companies as Demo Fund I plus Proofpoint, with a small Anaplan position, so the review policy lets Claude give a verdict on its own. Sizes are synthetic.\",\n  \"companies\": [\n    {\n      \"name\": \"KnowBe4\",\n      \"sponsor\": \"Vista Equity Partners\",\n      \"sector\": \"Security\",\n      \"investment_size_usd_m\": 42.0\n    },\n    {\n      \"name\": \"Exabeam\",\n      \"sponsor\": \"Thoma Bravo\",\n      \"sector\": \"Cybersecurity\",\n      \"investment_size_usd_m\": 27.5\n    },\n    {\n      \"name\": \"Anaplan\",\n      \"sponsor\": \"Thoma Bravo\",\n      \"sector\": \"Applications\",\n      \"investment_size_usd_m\": 6.0\n    },\n    {\n      \"name\": \"Apex Group\",\n      \"sponsor\": \"Genstar Capital\",\n      \"sector\": \"Financial Services\",\n      \"investment_size_usd_m\": 8.5\n    },\n    {\n      \"name\": \"Foundation\",\n      \"sponsor\": \"Thoma Bravo\",\n      \"sector\": \"Applications\",\n      \"investment_size_usd_m\": 3.0\n    },\n    {\n      \"name\": \"Proofpoint\",\n      \"sponsor\": \"Thoma Bravo\",\n      \"sector\": \"Cybersecurity\",\n      \"investment_size_usd_m\": 48.0\n    }\n  ],\n  \"synthetic_fields\": [\n    \"investment_size_usd_m\"\n  ],\n  \"note\": \"investment_size_usd_m is synthetic: made up for this demo, not any investor's real position. Company names, sponsors and sectors are public.\"\n}"
+    },
+    {
+      "type": "tool_call",
+      "tool": "mcp__lender-watch__what_changed",
+      "input": {
+        "companies": [
+          {
+            "name": "KnowBe4",
+            "sponsor": "Vista Equity Partners",
+            "sector": "Security",
+            "investment_size_usd_m": 42
+          },
+          {
+            "name": "Exabeam",
+            "sponsor": "Thoma Bravo",
+            "sector": "Cybersecurity",
+            "investment_size_usd_m": 27.5
+          },
+          {
+            "name": "Anaplan",
+            "sponsor": "Thoma Bravo",
+            "sector": "Applications",
+            "investment_size_usd_m": 6
+          },
+          {
+            "name": "Apex Group",
+            "sponsor": "Genstar Capital",
+            "sector": "Financial Services",
+            "investment_size_usd_m": 8.5
+          },
+          {
+            "name": "Foundation",
+            "sponsor": "Thoma Bravo",
+            "sector": "Applications",
+            "investment_size_usd_m": 3
+          },
+          {
+            "name": "Proofpoint",
+            "sponsor": "Thoma Bravo",
+            "sector": "Cybersecurity",
+            "investment_size_usd_m": 48
+          }
+        ],
+        "list_id": "demo-fund-iii"
+      }
+    },
+    {
+      "type": "tool_result",
+      "tool": "mcp__lender-watch__what_changed",
+      "is_error": false,
+      "text": "{\n  \"from_quarter\": \"2026-03-31\",\n  \"to_quarter\": \"2026-06-30\",\n  \"text\": \"What changed, 2026-03-31 to 2026-06-30:\\n\\nChanged at the company:\\n- [749247ff8e] Anaplan: Flag raised. Not flagged to Worth a look, 98.5% to 98.3% of amount owed.\\n  Filing: https://www.sec.gov/ix?doc=/Archives/edgar/data/1950803/000119312526351731/na-20260630.htm\\n- [14113ab0bf] KnowBe4: Worse. Still Flagged, 89.2% to 78.0% of amount owed.\\n  Filing: https://www.sec.gov/ix?doc=/Archives/edgar/data/1812554/000181255426000047/orcic-20260630.htm\\n- [bee2a440b2] Proofpoint: Cleared. Worth a look to Not flagged, 98.2% to 98.1% of amount owed.\\n  Filing: https://www.sec.gov/ix?doc=/Archives/edgar/data/1287750/000162828026050307/arcc-20260630.htm\",\n  \"changed_at_company\": [\n    {\n      \"alert_id\": \"749247ff8e\",\n      \"company\": \"Anaplan\",\n      \"change\": \"Flag raised\",\n      \"what\": \"Not flagged to Worth a look, 98.5% to 98.3% of amount owed.\",\n      \"filing_url\": \"https://www.sec.gov/ix?doc=/Archives/edgar/data/1950803/000119312526351731/na-20260630.htm\",\n      \"verdict\": \"early_warning\",\n      \"who_decides\": \"Claude decided, a person checks it too\",\n      \"why\": \"Claude decided. A person checks this one too, under the review policy.\",\n      \"claude_says\": \"early_warning\",\n      \"claude_reason\": \"All rows name \\\"Anaplan, Inc.\\\" in application software. Golub values rose 0.5 points; StepStone's \\\"Fourth Amendment Term Loan\\\" at 94.9% pulls the average down and nothing explains it.\"\n    },\n    {\n      \"alert_id\": \"14113ab0bf\",\n      \"company\": \"KnowBe4\",\n      \"change\": \"Worse\",\n      \"what\": \"Still Flagged, 89.2% to 78.0% of amount owed.\",\n      \"filing_url\": \"https://www.sec.gov/ix?doc=/Archives/edgar/data/1812554/000181255426000047/orcic-20260630.htm\",\n      \"verdict\": null,\n      \"who_decides\": \"needs your verdict\",\n      \"why\": \"Large investment, so a person decides.\",\n      \"claude_says\": \"early_warning\",\n      \"claude_reason\": \"Every lender names \\\"KnowBe4, Inc.\\\" or \\\"KnowBe4\\\". Multiple lenders show first-lien loans cut about 11 points to \\\"78.5%\\\", and no text mentions a repayment or refinancing that would explain it.\"\n    },\n    {\n      \"alert_id\": \"bee2a440b2\",\n      \"company\": \"Proofpoint\",\n      \"change\": \"Cleared\",\n      \"what\": \"Worth a look to Not flagged, 98.2% to 98.1% of amount owed.\",\n      \"filing_url\": \"https://www.sec.gov/ix?doc=/Archives/edgar/data/1287750/000162828026050307/arcc-20260630.htm\",\n      \"verdict\": null,\n      \"who_decides\": \"needs your verdict\",\n      \"why\": \"Large investment, so a person decides.\",\n      \"claude_says\": \"not_stressed\",\n      \"claude_reason\": \"All rows are \\\"Proofpoint, Inc.\\\" The alert itself shows \\\"Cleared\\\", averaging 98.1% with \\\"no large fall\\\". Per-loan changes are tiny (0.0 to -1.0 points), so this is not stress.\"\n    }\n  ],\n  \"changed_by_engine\": [],\n  \"names_added\": [],\n  \"names_removed\": [],\n  \"review_policy\": \"f6b0b77d\",\n  \"claude_verdicts_final\": true,\n  \"how_to_mark\": \"Say \\\"mark alert <id> as early warning / wrong company / not stressed\\\".\"\n}"
+    },
+    {
+      "type": "text",
+      "text": "Changes in Demo Fund III, 31 March to 30 June 2026, from lender filings. Values are the lenders' own estimates as a share of the amount owed, not market prices. Investment sizes are synthetic.\n\n**Early warnings**\n\n1. **KnowBe4** (Vista, $42.0M): still flagged, and worse. Lender value fell from 89.2% to 78.0%.\n   - Several lenders cut their first-lien loans by about 11 points, to roughly 78.5%. No filing text mentions a repayment or refinancing that would explain it.\n   - Every lender names the company as \"KnowBe4, Inc.\" or \"KnowBe4\", so the match looks sound.\n   - Filing: https://www.sec.gov/ix?doc=/Archives/edgar/data/1812554/000181255426000047/orcic-20260630.htm\n   - Claude suggests **early warning**. The position is large, so it needs your verdict (alert 14113ab0bf).\n\n2. **Anaplan** (Thoma Bravo, $6.0M): a flag was raised, moving from Not flagged to Worth a look. Lender value went from 98.5% to 98.3%.\n   - Golub's values rose 0.5 points. StepStone's \"Fourth Amendment Term Loan\" is at 94.9% and pulls the average down, with nothing in the filings to explain it.\n   - The position is small, so Claude recorded **early warning** under the review policy. A person checks it too.\n   - Filing: https://www.sec.gov/ix?doc=/Archives/edgar/data/1950803/000119312526351731/na-20260630.htm\n\n**Not an early warning**\n\n- **Proofpoint** (Thoma Bravo, $48.0M): the flag cleared, from Worth a look to Not flagged, at 98.2% to 98.1%. Loan-level changes were tiny, 0.0 to -1.0 points. Claude suggests **not stressed**. The position is large, so it needs your verdict (alert bee2a440b2).\n  - Filing: https://www.sec.gov/ix?doc=/Archives/edgar/data/1287750/000162828026050307/arcc-20260630.htm\n\nExabeam, Apex Group and Foundation had no changes. No names were added or removed, and the engine itself caused no changes.\n\nDo you want me to record your verdict on KnowBe4 and Proofpoint? Tell me in your own words, for example \"mark KnowBe4 as early warning\". I won't record one for you."
+    },
+    {
+      "type": "user",
+      "text": "Mark the Anaplan alert as not stressed: the lower value comes from one lender's amended term loan, not from trouble at the company. (This is a scripted demo verdict, not a real analyst's.)"
+    },
+    {
+      "type": "tool_call",
+      "tool": "mcp__lender-watch__mark_alert",
+      "input": {
+        "alert_id": "749247ff8e",
+        "verdict": "not_stressed",
+        "reason": "Lower value comes from one lender's amended term loan (StepStone Fourth Amendment Term Loan), not from trouble at the company. Scripted demo verdict."
+      }
+    },
+    {
+      "type": "tool_result",
+      "tool": "mcp__lender-watch__mark_alert",
+      "is_error": false,
+      "text": "{\n  \"saved\": true,\n  \"alert_id\": \"749247ff8e\",\n  \"company\": \"Anaplan\",\n  \"verdict\": \"not_stressed\",\n  \"claude_had_said\": \"early_warning\",\n  \"agrees_with_claude\": false,\n  \"golden_set\": null\n}"
+    },
+    {
+      "type": "text",
+      "text": "I marked the Anaplan alert (749247ff8e) as **not stressed**. It's saved with your reason: the lower value comes from one lender's amended term loan (StepStone's Fourth Amendment Term Loan), not from trouble at the company. I noted it as a scripted demo verdict.\n\nYour verdict replaces Claude's earlier \"early warning\" call. It doesn't change any numbers: Anaplan is still at 98.3% of the amount owed.\n\nKnowBe4 (14113ab0bf) and Proofpoint (bee2a440b2) still need your verdict."
+    }
+  ],
+  "marks_saved": [
+    {
+      "alert_id": "749247ff8e",
+      "verdict": "early_warning",
+      "decided_by": "judge"
+    },
+    {
+      "alert_id": "749247ff8e",
+      "verdict": "not_stressed",
+      "decided_by": "person"
+    }
+  ],
+  "outcome": "success",
+  "cost_usd": 0.042387999999999995,
+  "turns": 6,
+  "duration_s": 46.5,
+  "cost_note": "Claude's turns only; the judge's own calls inside Lender Watch are extra (a few cents)."
+}
