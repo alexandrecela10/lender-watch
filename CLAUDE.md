@@ -17,7 +17,7 @@
 ## Commands
 
 Run from the repo root. Healthy output in brackets.
-- `make test`: runs `uv run pytest` [`484 passed`, about 5 minutes; the first run on a machine adds about 100 seconds to build the app's search index]
+- `make test`: runs `uv run pytest` [`490 passed`, about 5 minutes; the first run on a machine adds about 100 seconds to build the app's search index]
 - `make lint`: runs `ruff check` and `ruff format --check` [`All checks passed!` then `N files already formatted`; any `Would reformat` line is a failure]
 - `make evals`: offline eval gate, `uv run python -m eval.offline`, thresholds in `evals/thresholds.yaml` [`precision 1.000`, `recall 0.936`, `PASS`]. It replays saved name-search hits and judge verdicts, so it only re-tests the exact-name rule live.
 - `make bands`: compares the share of names needing a person's review with the provisional range in `evals/bands.yaml`, `uv run python -m eval.bands` [`No check made` until enough runs exist, or `No action needed`; it exits 1 and writes a draft intent when the share is outside the range]
@@ -28,7 +28,7 @@ Run from the repo root. Healthy output in brackets.
 - `make mcp`: the tool server for AI agents, `uv run python -m erm.mcp_server` [no output; it serves over stdin and exits when stdin closes]
 - `make tracker`: the stand-in portfolio tracker, its own MCP server, `uv run python -m tracker.server` [no output; serves over stdin]. Public names, synthetic investment sizes
 - `make tracker-demo`: replays the saved run of Claude using the tracker, then Lender Watch, no network or key [prints the tool calls and Claude's answer]
-- `make loop-demo`: replays the saved end-to-end loop: Claude reads Demo Fund III, asks `what_changed`, the judge settles the small position, a scripted verdict is recorded with `mark_alert` [ends with two marks and `success`]. Re-record: `uv run --with claude-agent-sdk python -m tracker.record_loop --env-file <.env> --data <folder with holdings_clean.parquet>`, about $0.05 plus a few cents of judge calls. Walkthrough: `docs/demo-early-warning-loop.md`
+- `make loop-demo`: replays the saved end-to-end loop: Claude reads Demo Fund III, asks `what_changed`, the judge settles the small position, a scripted verdict is recorded with `mark_alert` [ends with two marks and `success`]. Re-record: `uv run --with claude-agent-sdk python -m tracker.record_loop --env-file <.env> --data <folder with holdings_clean.parquet>`, about $0.05 plus a few cents of judge calls. Walkthrough: `docs/demo-early-warning-loop.md`. Film it as a 41-second video from the saved run, no network: `uv run --with playwright==1.56.0 --with imageio-ffmpeg python -m tracker.film_loop` [`Wrote .../early-warning-loop-demo.mp4`]
 - `uv run python -m erm.watch data/demo/sample_list.csv --list-id demo`: the scheduled run; checks the list only when lender data, flag rule or list changed, saves the run, writes the digest of changes to `data/outbox/` [a run id and counts, or that nothing moved]. `--send` also emails it, only with every SMTP setting in `.env`; a person decides to send. `--sizes tracker/portfolios.json --portfolio demo-fund-i` adds verdicts under `evals/alert_review.yaml`; Claude judges only with `LW_ALERT_JUDGE=1`
 - `uv run python -m eval.alert_report`: verdicts per quarter, how often a person disagreed with Claude, outcomes a quarter later [counts only, no company names]
 - `make tool-choice`: does Claude call Lender Watch when it should, and only then; sends 30 public prompts to Anthropic, about $0.25 a run [a table with `20 of 20`, `10 of 10`, `PASS`]

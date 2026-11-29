@@ -2,12 +2,13 @@
 
 What it shows: Claude reads a portfolio from a tracker, asks Lender Watch what changed since last quarter, and gets each alert routed under a written review policy. Claude as judge settles the small position; the large ones wait for a person. Then a person gives a verdict in plain words, and Claude records it.
 
-Evidence: one recorded run on 28 November 2026 (`tracker/recordings/early-warning-loop.json`), public SEC filings, synthetic investment sizes, and a scripted analyst verdict. No real analyst has run it. The pain is inferred.
+Evidence: one recorded run on 29 November 2026 (`tracker/recordings/early-warning-loop.json`), public SEC filings, synthetic investment sizes, and a scripted analyst verdict. No real analyst has run it. The pain is inferred.
 
 ## Two ways to show it
 
 | Way | Needs | Time |
 |---|---|---|
+| Watch the video | Nothing: `outputs/portfolio/lender-watch/early-warning-loop-demo.mp4`, 41 seconds, no sound | 1 minute |
 | Replay the recording | Nothing: `make loop-demo` | 1 minute |
 | Live in Claude Desktop | Both servers connected (`tracker/README.md`), `data/holdings_clean.parquet`, a key in Lender Watch's `env` for the judge | 5 minutes, first start adds about 100 seconds |
 
@@ -23,7 +24,7 @@ For the live run, add this to the `lender-watch` entry in `claude_desktop_config
 
 Claude calls `list_portfolios`, `get_portfolio`, then `what_changed` once with all six companies and their investment sizes. Nobody pastes a name.
 
-**2. Read the answer.** From the recorded run, 31 March to 30 June 2026:
+**2. Read the answer.** Both tools return a Markdown table first and ask Claude to show it as it is, so the answer comes as a table in Claude Desktop and in the recording. From the recorded run, 31 March to 30 June 2026:
 
 | Company | Change | Size (synthetic) | Who decides |
 |---|---|---|---|
@@ -43,6 +44,7 @@ Claude calls `mark_alert`. The answer says the verdict is saved, that Claude had
 
 - Investment sizes and the turn-3 verdict are made up for the demo. Company names and loan values are public filings.
 - Claude's "early warning" on Anaplan at 98.3% is debatable. That is why every Claude early warning goes to a person.
-- The chat table (MCP Apps) hasn't been seen inside Claude Desktop yet; the text answer above is what the recording shows.
+- The answer is a Markdown table Claude writes from the tool's own table. The MCP Apps chat table hasn't been seen inside Claude Desktop.
+- The video is a replay of the recorded run, drawn as a chat page and filmed in a headless browser (`tracker/film_loop.py`). It is not a screen capture of Claude Desktop. Every word on screen comes from the recording.
 - `what_changed` and `mark_alert` exist on the local server only. The hosted service keeps two tools.
 - The cost shown in the recording ($0.04) is what the Agent SDK reported for Claude's turns; the judge's own calls inside Lender Watch are extra, a few cents.
