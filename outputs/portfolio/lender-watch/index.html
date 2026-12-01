@@ -128,6 +128,15 @@
   /* Demo video and the three ways in */
   .film { margin:26px 0 0; }
   .film video { width:100%; display:block; border:1px solid var(--line); border-radius:12px; background:#000; }
+  /* Video slider: Claude video first, workbook video second */
+  .slider { margin:26px 0 0; }
+  .slider .tabs { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px; }
+  .slider .tabs button, .slider .nav button { font:inherit; font-size:14px; color:inherit; background:var(--panel); border:1px solid var(--line); border-radius:999px; padding:6px 14px; cursor:pointer; }
+  .slider .tabs button[aria-selected="true"] { border-color:var(--accent); color:var(--accent); font-weight:700; }
+  .slider .track { display:flex; align-items:flex-start; overflow-x:auto; scroll-snap-type:x mandatory; scroll-behavior:smooth; gap:16px; scrollbar-width:none; }
+  .slider .track::-webkit-scrollbar { display:none; }
+  .slider .slide { flex:0 0 100%; scroll-snap-align:start; margin:0; }
+  .slider .nav { display:flex; gap:8px; justify-content:flex-end; margin-top:10px; }
   h3.sub { font-size:22px; margin:40px 0 14px; font-weight:900; }
   /* Technique pills: the technical craft behind each project */
   .craft { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:26px 0 0; }
@@ -147,7 +156,7 @@
   <p class="lede">Your funds own companies you rarely hear about between reports. Some of their lenders must publish what each loan is worth. Lender Watch finds those loans for your list and shows which values dropped.</p>
   <div class="cta">
     <a class="btn" href="https://lender-watch.streamlit.app">Try the demo</a>
-    <a class="btn off" href="#watch">Watch 59 seconds</a>
+    <a class="btn off" href="#watch">Watch 2 short videos</a>
     <a class="btn off" href="https://github.com/alexandrecela10/lender-watch">Code</a>
     <span class="dim" style="font-size:14px">Real data from public US regulator filings.</span>
   </div>
@@ -192,16 +201,30 @@
     <div class="card"><div class="k">What you get</div><p>Your spreadsheet back, with a flag per company and a link to the filing for each loan.</p></div>
   </div>
 
-  <h3 class="sub read" id="watch">You reach it from your workbook, three ways.</h3>
+  <div class="slider" id="watch">
+    <div class="tabs" role="tablist">
+      <button role="tab" aria-selected="true" data-i="0">Claude and Lender Watch · 41 s</button>
+      <button role="tab" aria-selected="false" data-i="1">From your workbook · 59 s</button>
+    </div>
+    <div class="track">
+      <figure class="film slide" id="slide-0" role="tabpanel" aria-label="Video 1 of 2">
+    <video controls playsinline preload="none" poster="early-warning-loop-poster.jpg" aria-label="41-second replay of Claude checking a portfolio for early warnings and recording a verdict"><source src="early-warning-loop-demo.mp4" type="video/mp4"></video>
+    <figcaption>No sound. A replay of a real run recorded on 29 November 2026: Claude connected to two MCP servers, a portfolio tracker and Lender Watch. Public SEC filings. The investment sizes and your verdict are made up for the demo.</figcaption>
+  </figure>
+      <figure class="film slide" id="slide-1" role="tabpanel" aria-label="Video 2 of 2">
+    <video controls playsinline preload="none" poster="analyst-desk-poster.jpg" aria-label="59-second demo of the three ways to reach the tool from a workbook"><source src="analyst-desk-demo.mp4" type="video/mp4"></video>
+    <figcaption>No sound. The working app on real filings, with waits shortened. The workbook is a stand-in, not Microsoft Excel.</figcaption>
+  </figure>
+    </div>
+    <div class="nav"><button class="prev" aria-label="Previous video">&#8592;</button><button class="next" aria-label="Next video">&#8594;</button></div>
+  </div>
+
+  <h3 class="sub read" id="workbook">You reach it from your workbook, three ways.</h3>
   <div class="cards">
     <div class="card"><div class="k">You know the tool</div><p>You type a formula, or tell Claude to run it. Results fill the sheet beside your list.</p></div>
     <div class="card"><div class="k">You know the problem</div><p>You ask "how would I reconcile these companies?" You get the steps, the limits and an offer to run it.</p></div>
     <div class="card"><div class="k">You know neither</div><p>Your lookup between two tabs returns #N/A. The assistant says why and offers the fix, without being asked.</p></div>
   </div>
-  <figure class="film">
-    <video controls playsinline preload="none" poster="analyst-desk-poster.jpg" aria-label="59-second demo of the three ways to reach the tool from a workbook"><source src="analyst-desk-demo.mp4" type="video/mp4"></video>
-    <figcaption>No sound. The working app on real filings, with waits shortened. The workbook is a stand-in, not Microsoft Excel.</figcaption>
-  </figure>
   <p class="pull">Exabeam appears in filings only as LogRhythm, so here you see its loans at 86.2% of the amount owed. A lookup returns #N/A. A looser match would link "Foundation" to Foundation Risk Partners, a different company.</p>
   <p class="dim read">The Exabeam link is an AI check no person has confirmed.</p>
 
@@ -220,10 +243,6 @@
     <div class="card"><div class="k">A written policy routes each alert</div><p>Under $25m, Claude gives the verdict and a person checks every early warning. Above it, Claude only suggests.</p></div>
     <div class="card"><div class="k">You decide</div><p>You say "not stressed" in plain words. Your verdict replaces Claude's, and each disagreement is counted.</p></div>
   </div>
-  <figure class="film">
-    <video controls playsinline preload="none" poster="early-warning-loop-poster.jpg" aria-label="41-second replay of Claude checking a portfolio for early warnings and recording a verdict"><source src="early-warning-loop-demo.mp4" type="video/mp4"></video>
-    <figcaption>No sound. A replay of a real run recorded on 29 November 2026: Claude connected to two MCP servers, a portfolio tracker and Lender Watch. Public SEC filings. The investment sizes and your verdict are made up for the demo.</figcaption>
-  </figure>
   <p class="pull">Anaplan moved from 98.5% to 98.3% of the amount owed. Claude called it an early warning, and the person disagreed: one lender had amended its term loan.</p>
   <p class="dim read">The $25m line and the sample size are provisional. No real analyst has used this loop yet.</p>
 </section>
@@ -1059,6 +1078,22 @@
       ev('open: ' + (s ? s.firstChild.textContent.trim() : 'section') + ' (' + page + ')');
     });
   });
+})();
+</script>
+<script>
+(function(){
+  var root=document.getElementById('watch'); if(!root) return;
+  var track=root.querySelector('.track'), slides=root.querySelectorAll('.slide'), tabs=root.querySelectorAll('[role=tab]'), cur=0;
+  function show(i){
+    cur=(i+slides.length)%slides.length;
+    track.scrollLeft=slides[cur].offsetLeft-track.offsetLeft;
+    tabs.forEach(function(t,j){t.setAttribute('aria-selected',j===cur?'true':'false');});
+    slides.forEach(function(sl,j){var v=sl.querySelector('video'); if(j!==cur&&v&&!v.paused) v.pause();});
+  }
+  tabs.forEach(function(t){t.addEventListener('click',function(){show(+t.dataset.i);});});
+  root.querySelector('.prev').addEventListener('click',function(){show(cur-1);});
+  root.querySelector('.next').addEventListener('click',function(){show(cur+1);});
+  track.addEventListener('scroll',function(){var i=Math.round(track.scrollLeft/track.clientWidth); if(i!==cur){cur=i; tabs.forEach(function(t,j){t.setAttribute('aria-selected',j===cur?'true':'false');});}});
 })();
 </script>
 </body>
