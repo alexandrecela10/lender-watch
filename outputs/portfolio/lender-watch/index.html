@@ -1093,6 +1093,8 @@
   tabs.forEach(function(t){t.addEventListener('click',function(){show(+t.dataset.i);});});
   root.querySelector('.prev').addEventListener('click',function(){show(cur-1);});
   root.querySelector('.next').addEventListener('click',function(){show(cur+1);});
+  function fromHash(){var m=/^#slide-(\d)$/.exec(location.hash); if(m){show(+m[1]); setTimeout(function(){root.scrollIntoView();},50);}}
+  window.addEventListener('hashchange',fromHash); fromHash();
   track.addEventListener('scroll',function(){var i=Math.round(track.scrollLeft/track.clientWidth); if(i!==cur){cur=i; tabs.forEach(function(t,j){t.setAttribute('aria-selected',j===cur?'true':'false');});}});
 })();
 </script>
