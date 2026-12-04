@@ -32,16 +32,93 @@ got worse since the last quarter. Pass the same `companies` as check_lenders, ea
 investment_size_usd_m?}; include investment sizes when you have them, for example from a portfolio tracker.
 `list_id` names the list, such as the tracker's portfolio id.
 
-Returns only the changes, worst first, each with an `alert_id`, the filing link, and who gives the verdict:
-"Claude decided" (small investment, under the review policy), "needs your verdict", or "waits for a person". Changes
-caused by the engine itself (a new rule or newly linked lender name) are listed apart. Show the changes as they are.
-Values are lenders' own estimates, not market prices."""
+Returns first `table`: a Markdown table of the changes, worst first, one row per company with the change, the
+investment size, who gives the verdict and the filing link. Show that table to the person as it is, then add at most
+two sentences. Who gives the verdict: "Claude decided" (small investment, under the review policy), "needs your
+verdict", or "waits for a person". Changes caused by the engine itself (a new rule or newly linked lender name) are
+in the table's second part. The JSON after it has each `alert_id`, needed to record a verdict with mark_alert. Values
+are lenders' own estimates, not market prices."""
 
 MARK_ALERT = """Record a person's verdict on one alert from what_changed. Call it only after the person has said which
 verdict, in their own words; never choose it yourself. `verdict` is one of: "early_warning" (right company, real
 stress), "wrong_company" (a false alarm from a matching mistake), "not_stressed" (right company, but the drop isn't
 stress). `lender_names` is optional: for "wrong_company", the lender name(s) that are not their company, separated by
-";". The verdict is saved for that person, beats Claude's, and never changes a number."""
+";". The verdict is saved for that person, beats Claude's, and never changes a number. Returns first `table`: one
+row with the verdict, who decided and whether Claude agreed. Show it as it is."""
+
+
+def _cell(value: object) -> str:
+    return "" if value is None else str(value).replace("|", "/").replace("\n", " ")
+
+
+def _size(value: object) -> str:
+    """42.0 shows as 42, 27.5 as 27.5: the tracker's number, without a trailing .0."""
+    return f"{value:g}" if isinstance(value, int | float) else _cell(value)
+
+
+def table(shown: dict, sizes: dict) -> str:
+    """The first lines Claude reads from what_changed: a Markdown table, worst first. Only formats what `shown` holds."""
+    lines = [
+        (
+            f"What changed at lenders, quarter ending {shown['from_quarter']} to {shown['to_quarter']}. "
+            "Values are lenders' own estimates as % of the amount owed. Show this table as it is."
+        ),
+        "",
+    ]
+    parts = [("Changed at the company", shown["changed_at_company"])]
+    if shown["changed_by_engine"]:
+        parts.append(
+            ("Changed by the engine, not the company", shown["changed_by_engine"])
+        )
+    for title, rows in parts:
+        if len(parts) > 1:
+            lines += [f"**{title}**", ""]
+        if not rows:
+            lines += ["Nothing changed.", ""]
+            continue
+        lines += [
+            "| # | Company | Change | What moved | Size ($m) | Verdict | Who decides | Filing |",
+            "|---|---|---|---|---|---|---|---|",
+        ]
+        for i, r in enumerate(rows, start=1):
+            verdict = (r["verdict"] or "").replace("_", " ") or (
+                f"Claude suggests {r['claude_says'].replace('_', ' ')}"
+                if r["claude_says"]
+                else ""
+            )
+            lines.append(
+                "| "
+                + " | ".join(
+                    _cell(c)
+                    for c in (
+                        i,
+                        r["company"],
+                        r["change"],
+                        r["what"],
+                        _size(sizes.get(r["company"])),
+                        verdict,
+                        r["who_decides"],
+                        f"[filing]({r['filing_url']})" if r["filing_url"] else "",
+                    )
+                )
+                + " |"
+            )
+        lines.append("")
+    return "\n".join(lines).rstrip() + "\n"
+
+
+def mark_table(saved: dict) -> str:
+    """One row: the verdict just saved, who decided, and how it compares with Claude's."""
+    agrees = saved.get("agrees_with_claude")
+    compared = (
+        "no Claude verdict" if agrees is None else ("agrees" if agrees else "disagrees")
+    )
+    return (
+        "| Alert | Verdict saved | Decided by | Claude had said | Compared with Claude |\n"
+        "|---|---|---|---|---|\n"
+        f"| {_cell(saved.get('alert_id'))} | {_cell(saved.get('verdict', '').replace('_', ' '))} | person | "
+        f"{_cell((saved.get('claude_had_said') or '').replace('_', ' '))} | {compared} |\n"
+    )
 
 
 def _run_for(
@@ -155,12 +232,16 @@ def register(
             found["counts"]["by_engine"],
             "on" if client else "off",
         )
-        return {
+        shown = {
             "from_quarter": found["from_quarter"],
             "to_quarter": found["to_quarter"],
-            "text": changes.as_text(found),
             "changed_at_company": [show(c) for c in found["at_company"]],
             "changed_by_engine": [show(c) for c in found["by_engine"]],
+        }
+        return {
+            "table": table(shown, sizes),
+            **shown,
+            "text": changes.as_text(found),
             "names_added": found["added"],
             "names_removed": found["removed"],
             "review_policy": review["policy_version"],
@@ -194,7 +275,7 @@ def register(
             m for m in e.store.marks(who, alert_id=alert_id) if m.decided_by != PERSON
         ]
         log.info("mark_alert: alert %s marked by a person", alert_id)
-        return {
+        saved = {
             "saved": True,
             "alert_id": alert_id,
             "company": alert["name"],
@@ -207,6 +288,7 @@ def register(
             if verdict == "wrong_company"
             else None,
         }
+        return {"table": mark_table(saved), **saved}
 
 
 def judge_client_from_env() -> Callable[[], object]:
