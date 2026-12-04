@@ -17,10 +17,11 @@
 ## Commands
 
 Run from the repo root. Healthy output in brackets.
-- `make test`: runs `uv run pytest` [`490 passed`, about 5 minutes; the first run on a machine adds about 100 seconds to build the app's search index]
+- `make test`: runs `uv run pytest` [`529 passed`, about 7 minutes; the first run on a machine adds about 100 seconds to build the app's search index]
 - `make lint`: runs `ruff check` and `ruff format --check` [`All checks passed!` then `N files already formatted`; any `Would reformat` line is a failure]
 - `make evals`: offline eval gate, `uv run python -m eval.offline`, thresholds in `evals/thresholds.yaml` [`precision 1.000`, `recall 0.936`, `PASS`]. It replays saved name-search hits and judge verdicts, so it only re-tests the exact-name rule live.
 - `make bands`: compares the share of names needing a person's review with the provisional range in `evals/bands.yaml`, `uv run python -m eval.bands` [`No check made` until enough runs exist, or `No action needed`; it exits 1 and writes a draft intent when the share is outside the range]
+- `make impact`: is anyone using it, what do they do with its flags, what could it be worth; writes `outputs/impact/`. It reads `data/metrics.sqlite` and replays a scripted demo, no network [`Wrote .../report.md`, then one line on real use]. Runs count as real only after `real_use_since` in `evals/impact.yaml`. Alexandre sets that date; never fill it in. `minutes_per_manual_check` is 15, an estimate nobody has timed; never change it without Alexandre or call it measured. Never present demo or builder runs as use
 - `make run`: the review app, `uv run streamlit run app/review.py` [Streamlit prints a local URL]
 - `make desk`: the workbook with an assistant, `uv run python -m app.desk.server` [prints `Analyst Desk is ready` and a local URL; first run on a machine adds about 100 seconds]
 - `make excel`: the Lender Watch service over HTTPS on port 3000 for the Excel add-in, no sign-in; needs `npx office-addin-dev-certs install` first [prints `Lender Watch is ready: https://localhost:3000`]

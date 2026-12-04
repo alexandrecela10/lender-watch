@@ -179,7 +179,9 @@ def main(argv: list[str] | None = None) -> None:
         env.update({k: v for k, v in dotenv_values(".env").items() if v is not None})
     engine = runs.public_engine() if a.public else runs.full_engine()
     result = run_after_refresh(
-        lambda rows: assist.check_list(engine, rows, PROFILE, source="watch"),
+        lambda rows: assist.check_list(
+            engine, rows, PROFILE, source="watch", record_shown=False
+        ),
         runs.read_list(a.list_path),
         a.list_id,
         data_version=engine.data_version,

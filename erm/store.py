@@ -8,8 +8,11 @@ from __future__ import annotations
 
 import datetime as dt
 import hashlib
+import hmac
+import secrets
 import sqlite3
 import threading
+import uuid
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -107,6 +110,30 @@ class Store:
             )
             self.db.execute("DROP TABLE decisions")
             self.db.execute("ALTER TABLE decisions_new RENAME TO decisions")
+
+    def output_id(self, owner: str, *ref: str) -> str:
+        """A random id for one thing shown to one person, such as a flag on a company in a quarter. The same thing
+        always gets the same id, so later events about it can be joined.
+
+        The metrics file keeps only the random id. This table links it to a keyed hash, not a name, so checking a
+        list never saves that list here. The key is made on first use and never leaves this file.
+        """
+        with self.lock, self.db:
+            self.db.execute(
+                "CREATE TABLE IF NOT EXISTS output_ids (ref TEXT PRIMARY KEY, output_id TEXT)"
+            )
+            key = self._kept("key", secrets.token_hex(32))
+            digest = hmac.new(
+                key.encode(), "|".join((owner, *ref)).encode(), "sha256"
+            ).hexdigest()
+            return self._kept(digest, str(uuid.uuid4()))
+
+    def _kept(self, ref: str, new: str) -> str:
+        """The value already saved under this ref, or `new` if there is none."""
+        self.db.execute("INSERT OR IGNORE INTO output_ids VALUES (?,?)", (ref, new))
+        return self.db.execute(
+            "SELECT output_id FROM output_ids WHERE ref = ?", (ref,)
+        ).fetchone()[0]
 
     def add_alias(self, name: str, alias: str, source_url: str = "") -> None:
         with self.lock:
