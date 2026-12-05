@@ -16,7 +16,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from erm import telemetry
+from erm import actions, telemetry
 from erm.api import FLAG_LABELS, FLAG_RULE, Engine, summary_row
 from erm.assist_profile import SourceProfile
 from erm.store import LOCAL
@@ -337,12 +337,15 @@ def check_list(
     owner: str = LOCAL,
     source: str = "assist",
     max_names: int = MAX_NAMES,
+    record_shown: bool = True,
 ) -> dict:
     """Link each {name, sector, sponsor} to the source, for one quarter, and return one row per company.
 
     The one function behind every front door, so Excel, Claude and the desk can't disagree. Every row says which
     quarter, data version and rule version it comes from. `owner` is set by the server, never by the caller.
     Runs under one request id. No outside call happens unless the engine was built with a judge client.
+    `record_shown` counts the flags as shown to a person (erm/actions.py). Pass False when nobody sees this result,
+    as in a scheduled run, or when nothing may be saved, as in the public demo.
     """
     if len(rows) > max_names:
         raise ValueError(f"Send {max_names} names or fewer at a time.")
@@ -365,6 +368,10 @@ def check_list(
             )
             telemetry.count_result(result)
             out.append({**company_row(name, result), **stamp})
+        if record_shown:
+            actions.flags_shown(
+                engine.store, owner, [(r["name"], period, r["flag"]) for r in out]
+            )
     return {
         "rows": out,
         "counts": {

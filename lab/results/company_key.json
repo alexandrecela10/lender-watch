@@ -1,0 +1,10 @@
+{
+ "labels": "Claude's. Word lists tuned after seeing these errors, so optimistic",
+ "matching_loans": 95,
+ "matching_loans_without_key": 5,
+ "companies": 32,
+ "companies_split": 2,
+ "companies_split_before_tuning": 6,
+ "other_company_loans": 450,
+ "other_company_loans_merged": 1
+}

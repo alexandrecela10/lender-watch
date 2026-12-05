@@ -1,0 +1,25 @@
+{
+  "feature": "lender-watch-lab",
+  "updated": "2026-12-05",
+  "decided": [
+    "Event = size-weighted value falls 5+ points next quarter and ends below 95% of par, same lenders both quarters. The 95% floor was added after reading the first watchlist (loans at 108% and 114% of par ranked high); disclosed in the report.",
+    "Gradient boosting beats the plain lowest-value rule: avg precision 0.288 vs 0.236, gain 95% range +0.037 to +0.069, wins all 6 test quarters (after the company-key fix of 2026-12-05; was 0.290, +0.037 to +0.071).",
+    "Lender disagreement alone does not predict markdowns (top 5% hit 14% vs base 4%; the rule gets 33%). Hypothesis from the intent dropped.",
+    "Claude extracts filing numbers; code checks each is printed in the source row.",
+    "Keep exact-name rule then Claude judge for matching; learned matcher worse (92.9% vs 100% precision on Claude labels).",
+    "Lab code lives in lab/, outside erm/. Nothing in the product engine changed.",
+    "MLflow is an optional dependency group (uv sync --group lab), tracking to data/lab/mlflow.db.",
+    "Company key measured on the matching answer key (lab/keycheck.py): splits 2 of 32 companies, both aliases; merges 1 of 450. Word lists were tuned on these errors (6 splits before), so optimistic."
+  ],
+  "open": [
+    "Person labels on data/eval/person_label_sheet.csv (313 pairs, 26 companies), then lab.matching agree.",
+    "Whether to ship the ranking into the product's flags (needs an LP to say a 5-point fall matters).",
+    "Databricks Free Edition run not done; everything ran locally.",
+    "Agent standard adoption by PM OS."
+  ],
+  "numbers_source": [
+    "lab/results/summary.json",
+    "lab/results/extraction.json",
+    "lab/results/matching.json"
+  ]
+}

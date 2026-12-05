@@ -1,4 +1,4 @@
-.PHONY: test lint evals run desk excel mcp tracker tracker-demo loop-demo service hooks dev prod prod-down rollback approve-prod rehearse-rollback
+.PHONY: lab test lint evals run desk excel mcp tracker tracker-demo loop-demo service hooks dev prod prod-down rollback approve-prod rehearse-rollback
 
 test:
 	uv run pytest
@@ -13,6 +13,12 @@ evals:
 .PHONY: tool-choice
 tool-choice:
 	uv run python -m eval.tool_choice --live --summary tool-choice-summary.md
+
+# Is anyone using it, what do they do with its flags, what could it be worth? Writes outputs/impact/. No network.
+# MINUTES=<n> tries a value for the one assumption: minutes to check one company by hand.
+.PHONY: impact
+impact:
+	uv run python -m eval.impact $(if $(MINUTES),--minutes $(MINUTES))
 
 .PHONY: bands
 bands:
@@ -87,3 +93,8 @@ host-deploy:
 # Usage: make rehearse-rollback GOOD=<commit> NEW=<commit>
 rehearse-rollback:
 	./scripts/rehearse-rollback.sh $(GOOD) $(NEW)
+
+# Lender Watch Lab: rebuild the company-quarter panel and rerun the walk-forward test (needs SEC files in data/raw/bdc).
+lab:
+	uv run python -m lab.panel --raw data/raw/bdc --out data/lab/panel.parquet
+	uv sync --group lab && uv run python -m lab.predict

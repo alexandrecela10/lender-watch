@@ -9,9 +9,11 @@ The catch is names. One company, KnowBe4, sits with 10 funds under 9 different d
 - **Try it:** [the demo](https://lender-watch.streamlit.app) | [the case study](https://alexandrecela10.github.io/projects/lender-watch/)
 - **Goes in:** a spreadsheet of company names.
 - **Comes out:** the same spreadsheet with a flag per company, plus one row per loan with its filing link.
-- **Can't do yet:** cover banks, which don't publish loans, or say whether a flag predicts anything. No investor has tested it. Values are lenders' own estimates, not market prices, and this isn't investment advice.
+- **Can't do yet:** cover banks, which don't publish loans. The Lab's markdown ranking is tested on past quarters only. No investor has tested it. Values are lenders' own estimates, not market prices, and this isn't investment advice.
 
 Results and limits: [`outputs/analyses/matching-comparison.md`](outputs/analyses/matching-comparison.md).
+
+**Lender Watch Lab:** which companies will lenders mark down next quarter? Of the 2% of borrowers a model ranks highest, 44% were marked down 5 points or more the next quarter, against 32% for "lowest value first" and 4% for all. Tested on 6 later quarters of public filings, each scored by a model trained only on earlier ones. See the app's "Lab: early warning" tab, [`outputs/analyses/lender-watch-lab.md`](outputs/analyses/lender-watch-lab.md) and [`docs/agent-standard.md`](docs/agent-standard.md). Rebuild with `make lab`.
 
 ## Run it on your own computer
 
@@ -68,6 +70,7 @@ uv run python -c "import glob; from erm.connectors.bdc import load_soi; load_soi
 | `app/desk/` | A stand-in workbook with an assistant, for demos |
 | `deploy/` | The hosted service's image and Fly.io settings |
 | `eval/` | Answer key, method comparison, filing check |
+| `lab/` | Lender Watch Lab: company-quarter history, markdown prediction, extraction and matching tests. Outside the engine |
 | `erm/match/linkage.py`, `features.py` | Scoring model, tested and dropped; kept for the comparison |
 
 ## Run it in Docker

@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lender Watch Lab | Alexandre Cela</title>
+<meta name="description" content="A short list of your companies that lenders are likely to mark down next quarter, tested on four years of public filings.">
+<!-- Lato matches the LinkedIn banner typeface -->
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  /* Brand: navy background, blue accent (LinkedIn banner). Layout: company case-study pattern. */
+  :root { --bg:#070b24; --panel:#0e1538; --line:#24306b; --text:#e8ecff; --dim:#9aa6d6; --accent:#4f7cff;
+          --pass:#3ecf8e; --fail:#ff6b6b; --key:#ffd23f; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:18px/1.65 Lato, system-ui, sans-serif; }
+  .wrap { max-width:1080px; margin:0 auto; padding:0 24px; }
+  .read { max-width:760px; }
+  a { color:var(--accent); }
+  .dim { color:var(--dim); }
+  /* Hero */
+  .hero { padding:72px 0 40px; }
+  .eyebrow { color:var(--accent); font-weight:900; font-size:13px; letter-spacing:.14em; text-transform:uppercase; }
+  .hero h1 { font-size:52px; line-height:1.1; font-weight:900; margin:14px 0 18px; max-width:900px; }
+  @media (max-width:700px) { .hero h1 { font-size:34px; } }
+  .lede { font-size:21px; color:var(--dim); max-width:760px; margin:0; }
+  .cta { display:flex; flex-wrap:wrap; gap:14px; align-items:center; margin-top:26px; }
+  .btn { background:var(--accent); color:#fff; font-weight:900; padding:12px 20px; border-radius:8px; text-decoration:none; }
+  .btn.off { background:transparent; border:1px solid var(--line); color:var(--dim); font-weight:700; }
+  /* Stat strip */
+  .stats { display:grid; grid-template-columns:repeat(4,1fr); border-top:1px solid var(--line); border-bottom:1px solid var(--line); margin:40px 0 0; }
+  @media (max-width:800px) { .stats { grid-template-columns:1fr 1fr; } }
+  .stat { padding:22px 18px 22px 0; }
+  .stat b { display:block; font-size:38px; font-weight:900; line-height:1.1; }
+  .stat span { color:var(--dim); font-size:14px; }
+  .shot { margin:40px 0 0; }
+  .shot img, figure img { width:100%; display:block; border:1px solid var(--line); border-radius:12px; }
+  figcaption { color:var(--dim); font-size:14px; margin-top:8px; }
+  /* At a glance */
+  .glance { display:grid; grid-template-columns:repeat(4,1fr); gap:20px; margin:36px 0 0; font-size:15px; }
+  @media (max-width:800px) { .glance { grid-template-columns:1fr 1fr; } }
+  .glance dt { color:var(--dim); font-size:12px; text-transform:uppercase; letter-spacing:.08em; }
+  .glance dd { margin:4px 0 0; }
+  /* Numbered sections */
+  section { padding:64px 0 0; }
+  .num { color:var(--accent); font-weight:900; font-size:14px; letter-spacing:.12em; }
+  h2 { font-size:34px; line-height:1.2; margin:6px 0 18px; font-weight:900; }
+  h3 { font-size:19px; margin:0 0 8px; }
+  p { margin:0 0 14px; }
+  .cards { display:grid; grid-template-columns:repeat(3,1fr); gap:18px; }
+  .cards.two { grid-template-columns:1fr 1fr; }
+  @media (max-width:800px) { .cards, .cards.two { grid-template-columns:1fr; } }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:22px; font-size:16px; }
+  .card .k { color:var(--accent); font-weight:900; font-size:13px; letter-spacing:.1em; text-transform:uppercase; }
+  .card dl { margin:0; }
+  .card dt { color:var(--dim); font-size:12px; text-transform:uppercase; letter-spacing:.06em; margin-top:12px; }
+  .card dd { margin:2px 0 0; }
+  .rate { font-weight:900; color:#fff; }
+  .pull { border-left:3px solid var(--accent); padding:4px 0 4px 20px; font-size:24px; line-height:1.4; font-weight:700; margin:28px 0; max-width:820px; }
+  table { width:100%; border-collapse:collapse; font-size:15px; }
+  .scroll { overflow-x:auto; }
+  th, td { text-align:left; vertical-align:top; padding:12px; border-bottom:1px solid var(--line); }
+  th { color:var(--dim); font-weight:700; font-size:13px; text-transform:uppercase; letter-spacing:.05em; }
+  td b.res { color:var(--pass); }
+  ul, ol { padding-left:20px; margin:8px 0; }
+  li { margin:4px 0; }
+  .steps { counter-reset:s; list-style:none; padding:0; }
+  .steps li { counter-increment:s; padding-left:44px; position:relative; margin:14px 0; }
+  .steps li::before { content:counter(s); position:absolute; left:0; top:0; width:30px; height:30px; border-radius:50%;
+                      background:var(--panel); border:1px solid var(--accent); color:var(--accent); font-weight:900;
+                      font-size:14px; display:flex; align-items:center; justify-content:center; }
+  /* Resources: collapsed */
+  .resources { margin-top:72px; border-top:2px solid var(--accent); padding-top:24px; }
+  details { border-bottom:1px solid var(--line); padding:18px 0; }
+  summary { cursor:pointer; font-weight:900; font-size:20px; list-style:none; }
+  summary::-webkit-details-marker { display:none; }
+  summary::before { content:"+"; color:var(--accent); display:inline-block; width:26px; }
+  details[open] summary::before { content:"\2212"; }
+  summary small { color:var(--dim); font-weight:400; font-size:15px; margin-left:8px; }
+  details[open] > *:not(summary) { margin-top:14px; }
+  details h4 { font-size:17px; margin:26px 0 8px; }
+  details .card { font-size:15px; }
+  /* Data room grid (main learnings) */
+  .room { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:12px 14px; overflow:hidden; margin:0; }
+  .room figcaption { margin:0 0 8px; }
+  .room .row { display:flex; align-items:center; gap:2px; margin:2px 0; }
+  .room .fname { width:150px; flex:none; font-size:12px; color:var(--dim); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .cell { width:11px; height:11px; border-radius:3px; background:#1b2552; display:inline-block; flex:none; }
+  .cell.lit { background:var(--accent); }
+  .cell.key { box-shadow:0 0 0 2px var(--key); }
+  .legend { font-size:13px; color:var(--dim); }
+  .legend .cell { vertical-align:middle; margin:0 4px 0 10px; }
+  .rooms { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  .lanes { display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px; }
+  .lanes .fname { width:96px; }
+  .lanes .cell { width:9px; height:9px; }
+  .lanes .room { padding:10px; }
+  @media (max-width:800px) { .rooms, .lanes { grid-template-columns:1fr; } }
+  .pages { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  @media (max-width:700px) { .pages { grid-template-columns:1fr; } }
+  .chart { margin:10px 0; }
+  .chart svg { width:100%; max-width:640px; height:auto; }
+  .chart .bar { fill:var(--accent); }
+  .chart .lab { fill:var(--dim); font-size:13px; }
+  .chart .val { fill:var(--text); font-size:13px; font-weight:700; }
+  .chip { font-weight:900; font-size:12px; padding:1px 8px; border-radius:10px; }
+  .chip.pass { color:#062b1b; background:var(--pass); }
+  .chip.fail { color:#2b0606; background:var(--fail); }
+  .type { font-family:ui-monospace, Menlo, monospace; font-size:12px; color:var(--key); }
+  .tree { font-size:14px; line-height:1.9; }
+  footer { margin:72px 0 48px; color:var(--dim); font-size:14px; }
+  /* The original documents, rendered from markdown */
+  .doc { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:8px 28px 24px; font-size:15px; max-width:900px; }
+  .doc h1 { font-size:24px; margin:20px 0 8px; } .doc h2 { font-size:20px; margin:26px 0 8px; } .doc h3 { font-size:16px; }
+  .doc table { margin:10px 0; display:block; overflow-x:auto; } .doc hr { border:0; border-top:1px solid var(--line); margin:20px 0; }
+  .doc blockquote { border-left:3px solid var(--accent); margin:12px 0; padding:2px 14px; color:var(--dim); }
+  .doc code { font-size:13px; color:var(--dim); }
+  /* Blocks moved from the earlier page layout */
+  .card h3 { margin:0 0 12px; font-size:13px; letter-spacing:.1em; color:var(--accent); text-transform:uppercase; }
+  .formula { font-family:ui-monospace, Menlo, monospace; font-size:15px; color:var(--dim); margin:0 0 14px; }
+  .box { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:16px 24px; font-size:16px; }
+  code { font-family:ui-monospace, Menlo, monospace; font-size:14px; }
+  pre { white-space:pre-wrap; font-size:14px; }
+  details .cards { grid-template-columns:1fr 1fr; }
+  @media (max-width:800px) { details .cards { grid-template-columns:1fr; } }
+  details table { display:block; overflow-x:auto; }
+  details code { overflow-wrap:anywhere; }
+  .deck { width:100%; height:80vh; border:1px solid var(--line); border-radius:12px; background:#fff; }
+  /* Demo video and the three ways in */
+  .film { margin:26px 0 0; }
+  .film video { width:100%; display:block; border:1px solid var(--line); border-radius:12px; background:#000; }
+  h3.sub { font-size:22px; margin:40px 0 14px; font-weight:900; }
+  /* Technique pills: the technical craft behind each project */
+  .craft { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:26px 0 0; }
+  .craft .lbl { color:var(--dim); font-size:12px; text-transform:uppercase; letter-spacing:.08em; margin-right:6px; }
+  .pill { font-size:13px; line-height:1.4; background:var(--panel); border:1px solid var(--line); border-radius:999px; padding:4px 12px; }
+  .pill b { font-size:10px; font-weight:900; letter-spacing:.08em; text-transform:uppercase; margin-right:6px; color:var(--accent); }
+  .pill.de b { color:#3ecf8e; } .pill.ds b { color:#ffd23f; } .pill.ev b { color:#ff9f6b; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <div class="eyebrow">Case study · Private equity and private lending · Machine learning on public filings</div>
+  <h1>Get a short list of your companies that lenders are likely to mark down next quarter.</h1>
+  <p class="lede">You're an analyst at an investor in private equity funds. You hear about a markdown after it's published. Lender Watch Lab ranks every borrower by its chance of a markdown next quarter, from public lender filings, and shows how that ranking was tested.</p>
+  <div class="cta">
+    <a class="btn" href="https://lender-watch.streamlit.app">Try the demo</a>
+    <a class="btn off" href="https://github.com/alexandrecela10/lender-watch">Code</a>
+    <span class="dim" style="font-size:14px">Real data from public US regulator filings. The Lab tab goes live on the demo after the next deploy.</span>
+  </div>
+  <div class="stats">
+    <div class="stat"><b>44%</b><span>of the companies the model ranks in its top 2% were marked down the next quarter, against 4% of all companies</span></div>
+    <div class="stat"><b>22% vs 16%</b><span>of all markdowns you'd catch reading 2% of names: model against "lowest value first"</span></div>
+    <div class="stat"><b>44 of 44</b><span>loan values read right from filings by Claude, with no wrong number past the code check</span></div>
+    <div class="stat"><b>0</b><span>investors have used it, so whether a 5-point markdown matters to them is inferred</span></div>
+  </div>
+  <dl class="glance">
+    <div><dt>For</dt><dd>Investors in private equity funds</dd></div>
+    <div><dt>Users</dt><dd>You, the analyst, who decides which companies to raise with the fund manager</dd></div>
+    <div><dt>Data</dt><dd>US regulator (SEC) lender filings, 16 quarters from September 2022 to June 2026: 94,108 company-quarters</dd></div>
+    <div><dt>Built with</dt><dd>Python, scikit-learn, MLflow, Claude API, Streamlit</dd></div>
+  </dl>
+  <div class="craft"><span class="lbl">Techniques</span><span class="pill ds"><b>Data science</b>Predicts next quarter's markdowns</span><span class="pill ds"><b>Data science</b>Tests only on later quarters</span><span class="pill ds"><b>Data science</b>Checks the odds match outcomes</span><span class="pill de"><b>Data eng</b>Builds four years of history from SEC files</span><span class="pill de"><b>Data eng</b>Links one borrower across lenders</span><span class="pill ai"><b>AI</b>Reads loan values from filings</span></div>
+</header>
+
+<section class="read">
+  <div class="num">01 · VISION</div>
+  <h2>You hear which companies to worry about a quarter before the markdown.</h2>
+  <p>Today, Lender Watch shows you what lenders think a loan is worth now. Next, it tells you which companies their lenders are most likely to mark down next, with the filings behind it.</p>
+</section>
+
+<section>
+  <div class="num">02 · THE PROBLEM</div>
+  <h2 class="read">3 things go wrong today.</h2>
+  <div class="cards">
+    <div class="card"><div class="k">1 · You hear after the fact</div><p>Lender filings show today's value. A markdown is news only once it's printed, about 6 weeks after quarter end.</p></div>
+    <div class="card"><div class="k">2 · A misread number is a false alarm</div><p>Filings print amounts in thousands or in dollars. Reading numbers by position got 6 of 44 units wrong.</p></div>
+    <div class="card"><div class="k">3 · You can't tell what a score is worth</div><p>A model scored on shuffled data can look better than it is. Splitting matches by pair, not company, lifted one score from 0.88 to 0.94.</p></div>
+  </div>
+</section>
+
+<section>
+  <div class="num">03 · THE SOLUTION</div>
+  <h2 class="read">Code builds the history. A model ranks. You decide who to ask about.</h2>
+  <div class="cards">
+    <div class="card"><div class="k">What it is</div><p>An early-warning ranking of borrowers, built from four years of public lender filings.</p></div>
+    <div class="card"><div class="k">What it does</div><p>Takes every lender's values this quarter and gives each borrower a chance of a 5-point markdown next quarter, with a link to the filing.</p></div>
+    <div class="card"><div class="k">What you get</div><p>A short list to raise with fund managers before their next report, and the test results that say how far to trust it.</p></div>
+  </div>
+  <p class="pull">Read the 2% of borrowers the model ranks highest and 44% are marked down 5 points or more the next quarter. Read the 2% with the lowest values instead and it's 32%. Pick at random and it's 4%.</p>
+  <p class="dim read">Averaged over 6 test quarters, December 2024 to March 2026. Each quarter scored by a model trained only on earlier quarters.</p>
+</section>
+
+<section>
+  <div class="num">04 · HYPOTHESES AND IMPACT</div>
+  <h2 class="read">One job, one bet, one number each.</h2>
+  <div class="scroll"><table>
+    <tr><th>Your job</th><th>Our bet</th><th>Target, then result</th><th>What changes for you</th></tr>
+    <tr><td>When I review my funds, I want to know which companies lenders will mark down next, so I can ask before the fund reports.</td><td>If a model reads value, recent change and the lowest lender's view, it ranks better than "lowest value first", because falls continue.</td><td>Beat the plain rule, with a 95% range above zero. <b class="res">0.288 against 0.236 average precision, range +0.037 to +0.069</b></td><td>More real markdowns at the top of your list: 22% of all falls in your top 2%, against 16%.</td></tr>
+    <tr><td>Same job.</td><td>If lenders disagree on a loan, a markdown follows, because one of them knows something.</td><td>Beat random. <b class="res">Barely: 14% of the top 5% fell, against 4% for all. "Lowest value" gets 33%</b></td><td>Dropped. It adds nothing once value is known.</td></tr>
+    <tr><td>When an agent reads a filing for me, I want every number right, so I never raise a false alarm.</td><td>If code checks each number Claude returns is printed in the row, wrong numbers never reach you, because a misread can't pass.</td><td>No wrong number shown. <b class="res">130 of 132 values passed, all right. 0 wrong passed</b></td><td>Agent reading becomes safe to use where no tags exist.</td></tr>
+    <tr><td>When the tool links a company to a loan, I want it right, so I question the right company.</td><td>If a learned model weighs name and sector, it beats rules plus an AI judge, because it learns from labels.</td><td>Beat 100% precision. <b class="res">92.9%. Rules plus judge stay</b></td><td>No change. A person still needs to check the labels.</td></tr>
+  </table></div>
+  <p class="dim" style="margin-top:12px">Must not get worse: values shown without a filing link stay at 0.</p>
+</section>
+
+<section>
+  <div class="num">05 · THE VALUE</div>
+  <h2 class="read">What it's worth, and what it asks of you.</h2>
+  <p class="pull">Reading 2% of names, you'd catch about 1 in 5 of next quarter's markdowns, a quarter before fund reports show them.</p>
+  <div class="cards two" style="margin-top:22px">
+    <div class="card"><div class="k">You, the analyst</div><dl>
+      <dt>You get</dt><dd>"I walk into the fund meeting with three companies to ask about before their values drop."</dd>
+      <dt>Will you believe it?</dt><dd><span class="rate">Medium.</span> Tested on 6 later quarters, and its odds match what happened. No investor has tried it.</dd>
+      <dt>How fast</dt><dd><span class="rate">Slow.</span> Each check pays off a quarter later.</dd>
+      <dt>What it takes</dt><dd><span class="rate">Low.</span> Read a ranked list once a quarter.</dd>
+      <dt>What you give up</dt><dd><span class="rate">Little.</span> 56% of the top 2% won't fall. Each costs a question to a manager.</dd>
+    </dl></div>
+    <div class="card"><div class="k">The weak link</div><dl>
+      <dt>Belief</dt><dd>Whether a 5-point markdown matters to an investor in the fund is inferred.</dd>
+      <dt>Cheapest fix</dt><dd>Show 3 analysts last year's list for their own companies and ask which names they'd have raised.</dd>
+    </dl></div>
+  </div>
+</section>
+
+<section class="read">
+  <div class="num">06 · LIMITATIONS</div>
+  <h2>What this doesn't prove yet.</h2>
+  <ul>
+    <li><strong>Users:</strong> no investor has seen it.</li>
+    <li><strong>The event:</strong> a markdown of 5 points that ends below 95% of par. The 95% floor was added after the first run, on reading the list, not on scores. Under the first definition the model tied the plain rule.</li>
+    <li><strong>Missing outcomes:</strong> a company that repays or is written off leaves the data, so both are missed. Non-accrual (stopped paying interest) is almost never tagged.</li>
+    <li><strong>Values:</strong> lenders' own estimates, not market prices.</li>
+    <li><strong>Company names:</strong> grouped by a simple rule on lenders' text. On a checked sample it splits 2 of 32 companies, both borrowing under another name, and merges 1 loan in 450. The rule was tuned on that same sample.</li>
+    <li><strong>Matching labels:</strong> all written by Claude. A sheet of 313 pairs waits for a person.</li>
+    <li><strong>Legal:</strong> not investment advice.</li>
+  </ul>
+</section>
+
+<section>
+  <div class="num">07 · SCOPE AND NEXT STEPS</div>
+  <h2 class="read">What it won't do, and what comes next.</h2>
+  <div class="cards two">
+    <div class="card"><div class="k">Won't do</div><ul>
+      <li><strong>Predict defaults.</strong> The data has no reliable default flag.</li>
+      <li><strong>Replace your judgement.</strong> It orders a reading list.</li>
+    </ul></div>
+    <div class="card"><div class="k">Next</div><ol>
+      <li><strong>3 analyst interviews,</strong> with last year's list for their companies.</li>
+      <li><strong>A person labels 313 pairs,</strong> to make matching scores independent.</li>
+      <li><strong>Rerun the test each quarter,</strong> to see if the gain holds.</li>
+      <li><strong>Feed the ranking into Lender Watch flags,</strong> only if interviews say a 5-point fall matters.</li>
+    </ol></div>
+  </div>
+</section>
+
+<div class="resources">
+  <div class="num">GO DEEPER</div>
+
+  <details><summary>Try the demo, step by step <small>three steps</small></summary>
+    <ol class="steps read">
+      <li>Open the demo and choose the <strong>Lab: early warning</strong> tab.</li>
+      <li>Read the three answers at the top, then the table of how many markdowns you'd catch for each share of names you read.</li>
+      <li>Scroll to the list of borrowers with the highest chance, and open a filing to see the value behind it.</li>
+    </ol>
+  </details>
+
+  <details><summary>Main learnings <small>what the tests changed</small></summary><div class="read">
+    <ul>
+      <li><strong>The idea we started with failed.</strong> We expected lenders disagreeing on a loan to predict a markdown. On its own it barely beats random. Supports dropping hypothesis 2.</li>
+      <li><strong>The label mattered more than the model.</strong> With "falls 5 points", the model tied the plain rule. Loans at 108% of par ranked high: a fall to 101 is repricing, not stress. Adding "ends below 95% of par" made the gain clear.</li>
+      <li><strong>Every first error was ours.</strong> Claude's 3 "misses" per field came from the test picking the wrong row ("492" inside "22,492"). Fixed, Claude read 44 of 44.</li>
+      <li><strong>Leakage showed up where expected, and barely where we feared it.</strong> Splitting matches by pair inflated the score from 0.88 to 0.94. Shuffling quarters moved the prediction score only from 0.288 to 0.294.</li>
+      <li><strong>A learned matcher lost to rules plus an AI judge.</strong> Name shape can't tell two businesses apart. Knowing what each does can.</li>
+    </ul>
+  </div></details>
+
+  <details><summary>How it's built <small>what goes in, what happens, what comes out</small></summary><div class="read">
+    <h4>Prediction</h4>
+    <ol>
+      <li><strong>In:</strong> 23 SEC data set files, every loan each lender reports.</li>
+      <li><strong>Clean:</strong> keep each filing's own schedule (each also repeats last year-end), the latest filing per lender, and loans whose amounts line up.</li>
+      <li><strong>Group:</strong> one row per borrower per quarter. Value is averaged by loan size, so a small position can't swing it.</li>
+      <li><strong>Label:</strong> did the same lenders' value fall 5 points or more next quarter, ending below 95%?</li>
+      <li><strong>Train and test:</strong> for each test quarter, train only on earlier quarters. Compare two plain rules, logistic regression and gradient boosting.</li>
+      <li><strong>Out:</strong> scores, a calibration check, which inputs matter, and a ranked list for June 2026. Each run is logged in MLflow.</li>
+    </ol>
+    <h4>Reading filings</h4>
+    <p>Find the loan's row in the filing, give Claude the table header and the row, compare its answer with the value the lender tagged. Code then checks each number is printed in the row.</p>
+    <h4>Matching</h4>
+    <p>1,008 pairs from 84 companies, 5 folds split by company. Logistic regression on name and sector features against the shipped rules and Claude judge.</p>
+  </div></details>
+
+  <details><summary>How it was tested <small>the traps and how we avoided them</small></summary><div class="read">
+    <div class="scroll"><table>
+      <tr><th>Trap</th><th>What we did</th><th>Result</th></tr>
+      <tr><td>Training on the future</td><td>Each quarter scored by models trained on earlier quarters only. A unit test fails otherwise</td><td>Holds</td></tr>
+      <tr><td>Choosing on the test</td><td>Inputs picked on 4 quarters of 2024, before the test quarters were scored</td><td>Trend inputs won, 0.257 to 0.249</td></tr>
+      <tr><td>Shuffling time</td><td>Scored a shuffled split for contrast</td><td>0.294, about the same as the honest 0.288</td></tr>
+      <tr><td>Same company in train and test (matching)</td><td>Folds split by company</td><td>0.877, against 0.939 split by pair</td></tr>
+      <tr><td>Luck</td><td>95% range by resampling companies</td><td>Gain +0.037 to +0.069</td></tr>
+      <tr><td>Odds that don't mean what they say</td><td>Calibration by tenths</td><td>Top tenth: 25% predicted, 25% happened</td></tr>
+    </table></div>
+  </div></details>
+
+  <details><summary>How success is tracked <small>the numbers to watch each quarter</small></summary><div class="read">
+    <ul>
+      <li><strong>Leading:</strong> share of the top 2% marked down next quarter. Now 44%. Must stay above the plain rule's 32%.</li>
+      <li><strong>Lagging:</strong> share of an analyst's raised names that the fund later confirms. Unobserved: no users.</li>
+      <li><strong>Guardrail:</strong> values shown without a filing link: 0.</li>
+    </ul>
+  </div></details>
+
+  <details><summary>Trade-offs <small>what was chosen, over what, and the cost</small></summary>
+    <div class="scroll"><table>
+      <tr><th>Chose</th><th>Over</th><th>Gain</th><th>Cost</th></tr>
+      <tr><td>Gradient boosting</td><td>Logistic regression</td><td>0.288 against 0.218</td><td>Harder to explain one score</td></tr>
+      <tr><td>Simple name key for grouping</td><td>Full matching on 94,000 rows</td><td>Runs in a minute</td><td>Some borrowers split or merged</td></tr>
+      <tr><td>Fall in value as the event</td><td>Non-accrual</td><td>Available every quarter</td><td>Misses stopped interest without a markdown</td></tr>
+      <tr><td>Local runs</td><td>Databricks</td><td>No account, one minute end to end</td><td>No cluster experience shown</td></tr>
+    </table></div>
+  </details>
+
+  <details><summary>Terms on this page <small>plain definitions</small></summary><div class="read">
+    <ul>
+      <li><strong>Par:</strong> the amount owed. 95% of par means the lender values the loan at 95 cents per dollar owed.</li>
+      <li><strong>Markdown:</strong> a lender lowering its value of a loan.</li>
+      <li><strong>Average precision:</strong> how many real markdowns sit near the top of the ranking, on a scale of 0 to 1. Random gets the base rate, 0.04 here.</li>
+      <li><strong>Calibration:</strong> whether a "20% chance" happens about 20% of the time.</li>
+      <li><strong>Leakage:</strong> when a test lets the model see something it won't have in real use, so the score looks better than it is.</li>
+      <li><strong>Gradient boosting:</strong> many small decision trees, each correcting the last.</li>
+    </ul>
+  </div></details>
+
+  <details><summary>Intent <small>the plan, written before the build</small></summary><div class="doc"><h1>Intent: Lender Watch Lab, predict lender stress and prove every number</h1>
+<p>Author: Alexandre Cela. Status: built 2026-12-01. Results: <code>outputs/analyses/lender-watch-lab.md</code>.
+Source: <code>outputs/analyses/matching-comparison.md</code> (2026-11-02).
+Evidence: public filings only. No LP analyst interviewed; the pain is inferred. Every model claim gets a baseline, a test on unseen data and a leakage check.</p>
+<h2>Problem</h2>
+<ul>
+<li>Lender Watch says what lenders think a loan is worth today. It can't say which loans will be marked down next quarter.</li>
+<li>Every matching label is Claude's, so the 100% matching precision is Claude grading Claude.</li>
+<li>The matching method was picked and scored on the same 84 companies. No held-out test.</li>
+<li>Case: plain name search attached Wheel Pros loans to "PROS". An analyst would raise a false alarm with a GP.</li>
+</ul>
+<h2>Proposed outcome</h2>
+<ol>
+<li><strong>Prediction model (the ML core).</strong> One row per loan per quarter from SEC BDC data. Label: next quarter the mark falls 5 points or more, or the loan goes on non-accrual. Features: current mark, last change, gap between lenders holding the same loan, number of lenders, interest margin and PIK if tagged, industry. Compare a plain rule, logistic regression and gradient boosting. Train on earlier quarters, test on later ones. Check that predicted odds match what happened. Track runs in MLflow.</li>
+<li><strong>Matching, checked by a person.</strong> Alexandre labels about 300 pairs. Compare name rules, a learned matcher and the Claude judge, split by company.</li>
+<li><strong>Extraction scored on real filings.</strong> Claude reads values from filing tables. The filers' own XBRL tags are the answer key. Output: which fields an agent may extract unchecked.</li>
+<li><strong>One-page standard</strong> for using agents and checking their work. Used by Lender Watch and PM OS.</li>
+</ol>
+<p>What should change:
+- Model's gain over the plain rule ("below 90 now stays below 90") on later quarters: unobserved. A null result gets reported.
+- Agreement between Alexandre's labels and Claude's: unobserved.
+- Matching precision and recall on unseen companies: unobserved. Floors 0.97 and 0.90.</p>
+<p>Must not get worse: values without a filing link, 0. <code>make evals</code> stays PASS.</p>
+<h2>Affected users and systems</h2>
+<p>Users: Alexandre now; later the LP analyst, who gets an early warning if the model works.
+Systems: SEC BDC data sets, EDGAR filings, <code>erm/</code> (read only), <code>eval/</code>, Claude judge, MLflow, optionally Databricks Free Edition.</p>
+<h2>Constraints</h2>
+<ul>
+<li>Public data only. No employer, client or counterparty names.</li>
+<li>No leakage: split by quarter for prediction, by company for matching. Pick cut-offs on validation data, never test data.</li>
+<li>Labels say who made them: person or Claude.</li>
+<li>Use <code>ddate</code> as the period. Weight by loan size. Principal may be in local currency.</li>
+<li>Lab code stays out of <code>erm/</code> until a report says to ship it.</li>
+<li>SEC: declared User-Agent, 5 requests per second, cache downloads. Keys in <code>.env</code> only.</li>
+</ul>
+<h2>Open questions</h2>
+<ul>
+<li>How many quarters exist? Under about 6, the model can't be tested on later quarters.</li>
+<li>How many markdown events are there? In the tens, the result is noise.</li>
+<li>Are interest margin, PIK and non-accrual tagged in XBRL? If not, those features and labels drop.</li>
+</ul></div></details>
+
+  <details><summary>Results report <small>every number on this page, with method and limits</small></summary><div class="doc"><h1>Lender Watch Lab: results</h1>
+<p><strong>Date:</strong> 2026-12-01 · <strong>Owner:</strong> Alexandre Cela · <strong>Status:</strong> measured on public data. No LP has used it. Matching labels are Claude's.
+<strong>Intent:</strong> <code>intent/lender-watch-lab.md</code>. <strong>Code:</strong> <code>lab/</code>. <strong>Results files:</strong> <code>lab/results/</code>. <strong>App:</strong> the "Lab: early warning" tab.</p>
+<h2>Decisions</h2>
+<ol>
+<li><strong>Add a markdown-risk ranking to Lender Watch, as a short list.</strong> A trained model picks companies that lenders mark down next quarter better than the plain rule does: 44% of its top 2% against 32%.</li>
+<li><strong>Let Claude read numbers from filings, with code checking each one.</strong> Claude read 44 of 44 fair values right. Code confirms each number is printed in the source row before it's shown.</li>
+<li><strong>Keep the shipped matching method.</strong> A learned matcher is worse: 93% precision against 100%. The answer key still needs a person's check.</li>
+<li><strong>Drop the "lenders disagree" idea.</strong> The gap between lenders predicts almost nothing on its own.</li>
+</ol>
+<h2>1. Early warning</h2>
+<p><strong>Question:</strong> from this quarter's filings, which companies will lenders mark down next quarter?</p>
+<p><strong>Event:</strong> lenders' size-weighted value falls 5 points of par or more next quarter and ends below 95% of par. Only lenders present in both quarters count, so a new lender can't fake a fall.</p>
+<p><strong>Data:</strong> SEC BDC data sets, 16 quarter ends from September 2022 to June 2026. 94,108 company-quarters; 77,854 have a next quarter; 2,980 of those fell (3.8%).</p>
+<p><strong>Test:</strong> walk forward. Each test quarter is scored by models trained only on earlier quarters. Inputs were picked on 4 validation quarters (Dec 2023 to Sep 2024). Then the 6 test quarters (Dec 2024 to Mar 2026) were scored once. 37,851 test rows, 1,561 falls, base rate 4.1%.</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Average precision</th>
+<th>Ranks a fall above a steady one</th>
+<th>Top 5% that fell</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Plain rule: lowest value first</td>
+<td>0.236</td>
+<td>85%</td>
+<td>33%</td>
+</tr>
+<tr>
+<td>Plain rule: biggest gap between lenders first</td>
+<td>0.073</td>
+<td>53%</td>
+<td>14%</td>
+</tr>
+<tr>
+<td>Logistic regression</td>
+<td>0.218</td>
+<td>81%</td>
+<td>31%</td>
+</tr>
+<tr>
+<td><strong>Gradient boosting</strong></td>
+<td><strong>0.288</strong></td>
+<td><strong>87%</strong></td>
+<td><strong>34%</strong></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Gain over the plain rule:</strong> +0.037 to +0.069 average precision (95% range, resampling companies). Boosting wins in all 6 test quarters.</li>
+<li><strong>Where the gain sits:</strong> at the very top. 44% of the model's top 2% fell, against 32% for the rule. At 5% to 30% of names the two are within 3 points.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Names you read</th>
+<th>Rule: share that fell</th>
+<th>Model: share that fell</th>
+<th>Rule: falls caught</th>
+<th>Model: falls caught</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2%</td>
+<td>32%</td>
+<td>44%</td>
+<td>16%</td>
+<td>22%</td>
+</tr>
+<tr>
+<td>5%</td>
+<td>33%</td>
+<td>34%</td>
+<td>40%</td>
+<td>43%</td>
+</tr>
+<tr>
+<td>10%</td>
+<td>25%</td>
+<td>25%</td>
+<td>61%</td>
+<td>62%</td>
+</tr>
+<tr>
+<td>30%</td>
+<td>12%</td>
+<td>12%</td>
+<td>85%</td>
+<td>88%</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Odds:</strong> close to right. In the tenth with the highest chance, the model said 25% and 25% fell. In the lower tenths it says about 1% and about 1% fall.</li>
+<li><strong>What it uses:</strong> value now (by far), the lowest lender's value, change last quarter. The gap between lenders, debt size and lien add nothing.</li>
+</ul>
+<p><strong>Leakage checks</strong></p>
+<table>
+<thead>
+<tr>
+<th>Check</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Train only on earlier quarters</td>
+<td>Built into the test; a unit test fails if any training row is from the test quarter or later</td>
+</tr>
+<tr>
+<td>Pick inputs before scoring the test</td>
+<td>Picked on 2024 quarters; trend inputs won 0.257 to 0.249</td>
+</tr>
+<tr>
+<td>Shuffle quarters instead</td>
+<td>0.294 against 0.288 forward. About the same: mixing quarters leaks little here</td>
+</tr>
+<tr>
+<td>Prior-period comparison rows</td>
+<td>Dropped. Each filing repeats last year-end; only its own schedule counts</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Label change, disclosed.</strong> The first label was "falls 5 points or more" with no floor. Under it, boosting tied the rule (0.228 against 0.230). Reading the model's watchlist showed loans valued at 108% and 114% of par near the top. A fall from 108 to 101 is repricing, not stress. So the label gained "ends below 95% of par". The change came from reading names, not from test scores, but it was made after the test was first run. Treat the gain as one honest iteration, not a pre-registered result.</p>
+<h2>2. Reading filings</h2>
+<p><strong>Question:</strong> can an agent extract loan values from a filing without a person checking?</p>
+<p><strong>Test:</strong> 44 loan rows from 12 lenders, June 2026 filings. Claude got the table header and one row. The answer key is the value each lender tagged in XBRL in the same filing. Cost: $0.17.</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Claude</th>
+<th>Numbers read by position</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Fair value</td>
+<td>44 of 44</td>
+<td>33 of 44 (6 wrong unit)</td>
+</tr>
+<tr>
+<td>Cost</td>
+<td>43 of 44 (1 blank)</td>
+<td>37 of 44 (6 wrong unit)</td>
+</tr>
+<tr>
+<td>Amount owed</td>
+<td>43 of 44 (1 blank)</td>
+<td>33 of 44 (6 wrong unit)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>The check that makes it safe:</strong> each value Claude returns must be printed, as a whole number, in the source row. 130 of 132 values passed, all right. It blocked the 2 blanks. No wrong value passed.</p>
+<p>The first run showed 3 misses per field. All 3 were the test's fault: it matched "492" inside "22,492" and picked the wrong row. Fixed, then rerun.</p>
+<p><strong>The rule</strong></p>
+<table>
+<thead>
+<tr>
+<th>Output</th>
+<th>Cost of an error</th>
+<th>Can code check it?</th>
+<th>Who signs it off</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A number from a filing</td>
+<td>High: a false alarm to a GP</td>
+<td>Yes: it must be printed in the source row</td>
+<td>Agent extracts, code checks, unchecked numbers never shown</td>
+</tr>
+<tr>
+<td>Same company or not</td>
+<td>High</td>
+<td>No: it needs knowledge of the business</td>
+<td>Exact rule, then Claude, unclear pairs to a person</td>
+</tr>
+<tr>
+<td>Chance of a markdown</td>
+<td>Medium: it orders a reading list</td>
+<td>Only a quarter later</td>
+<td>Shown as an estimate, back-test rerun each quarter by hand</td>
+</tr>
+<tr>
+<td>Wording of an explanation</td>
+<td>Low</td>
+<td>Yes: code fills every number</td>
+<td>Agent writes the words only</td>
+</tr>
+</tbody>
+</table>
+<h2>3. Matching</h2>
+<p><strong>Question:</strong> does a learned matcher beat the shipped method (exact-name rule, then Claude as judge)?</p>
+<p><strong>Test:</strong> 1,008 pairs, 84 companies, 5 folds split by company. Labels are Claude's.</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Precision</th>
+<th>Recall</th>
+<th>Wrong pairs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Name appears in the row</td>
+<td>92.6%</td>
+<td>93.6%</td>
+<td>13</td>
+</tr>
+<tr>
+<td>Exact-name rule, then Claude (shipped)</td>
+<td>100%</td>
+<td>93.6%</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Logistic regression on name and sector features, cut-off 0.5</td>
+<td>92.9%</td>
+<td>91.3%</td>
+<td>12</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Leakage, measured:</strong> splitting by pair instead of by company lifts the learned model's average precision from 0.877 to 0.939. The same company's other pairs leak its answer.</li>
+<li><strong>Circularity:</strong> Claude's judge scored against Claude's labels. A sheet of 313 pairs from 26 random companies is ready for a person (<code>data/eval/person_label_sheet.csv</code>). <code>uv run python -m lab.matching agree</code> scores it.</li>
+</ul>
+<h2>Limits</h2>
+<ul>
+<li>Lenders' values are their own estimates, not market prices.</li>
+<li>A company that repays or is written off leaves the data and has no label. Both outcomes are missed.</li>
+<li>Non-accrual is tagged on 8 rows in a recent month, so it can't be a label.</li>
+<li>The company key is a simple rule on lenders' text. On the matching answer key it splits 2 of 32 companies (both borrow under another name) and merges 1 of 450 other-company loans. Before its word lists were tuned on those same errors it split 6. Rebuilding with the tuned key moved the model from 0.290 to 0.288.</li>
+<li>No LP has used this. That a 5-point fall matters to them is inferred.</li>
+</ul>
+<h2>Reproduce</h2>
+<pre><code>uv run python -m lab.panel --raw data/raw/bdc --out data/lab/panel.parquet   # about 1 minute, needs the SEC files
+uv sync --group lab &amp;&amp; uv run python -m lab.predict                             # walk-forward test, logs to MLflow
+uv run python -m lab.extract --rows 60 --live                                   # about $0.17
+uv run python -m lab.matching learned                                           # needs data/holdings_clean.parquet
+</code></pre></div></details>
+
+  <details><summary>How we use agents and check their work <small>the one-page standard</small></summary><div class="doc"><h1>How we use agents and check their work in Lender Watch</h1>
+<p>One page. Applies to every place an AI agent reads, writes or decides in this repo. Evidence: <code>outputs/analyses/lender-watch-lab.md</code>.</p>
+<h2>The rule</h2>
+<p><strong>Sort every agent output by two questions: what does an error cost, and can code check it?</strong></p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Code can check it</th>
+<th>Code can't check it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Error is costly</strong></td>
+<td>Agent does it, code checks every item, unchecked items never shown</td>
+<td>Agent proposes, a person decides when unsure, the person's answer wins forever</td>
+</tr>
+<tr>
+<td><strong>Error is cheap</strong></td>
+<td>Agent does it, code spot-checks</td>
+<td>Agent does it, a person reviews samples</td>
+</tr>
+</tbody>
+</table>
+<p>Example: Claude reads a fair value of 10,873 from a filing row. Code confirms "10,873" is printed in that row, so it's shown. Had Claude returned 10,837, the check fails and the value is left out. Without the check, a typo becomes a false alarm to a GP.</p>
+<h2>Where each output sits today</h2>
+<table>
+<thead>
+<tr>
+<th>Output</th>
+<th>Cost of an error</th>
+<th>Check</th>
+<th>Who signs off</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A number from a filing</td>
+<td>High</td>
+<td>The number must be printed in the source row (<code>lab/extract.py</code> <code>is_printed</code>: 130 of 132 passed, all right)</td>
+<td>Code. Today the product reads tagged values, so no agent is involved yet</td>
+</tr>
+<tr>
+<td>Same company or not</td>
+<td>High</td>
+<td>None possible in code</td>
+<td>Exact rule, then Claude, then a person</td>
+</tr>
+<tr>
+<td>Chance of a markdown</td>
+<td>Medium</td>
+<td>Only a quarter later, by back-test</td>
+<td>Shown as an estimate. Rerun <code>lab.predict</code> each quarter (by hand today)</td>
+</tr>
+<tr>
+<td>Wording around numbers</td>
+<td>Low</td>
+<td>Code fills every number</td>
+<td>Code</td>
+</tr>
+</tbody>
+</table>
+<h2>Five practices</h2>
+<ol>
+<li><strong>Measure before trusting.</strong> Every agent task has an answer key and a plain baseline. Claude read 44 of 44 values; reading by position got 33. Without the baseline, 44 of 44 says little.</li>
+<li><strong>Split by what leaks.</strong> Matching splits by company; prediction splits by time. Splitting matching by pair lifted a score from 0.88 to 0.94 with nothing learned.</li>
+<li><strong>Pick on validation, report on test, once.</strong> Choices made after seeing test scores are written down in the report.</li>
+<li><strong>Say who labelled.</strong> Claude's labels are marked as Claude's. A person's label overrides them and is never mixed in.</li>
+<li><strong>Every shown value cites its source.</strong> A filing URL and a row. A model's estimate is labelled as one.</li>
+</ol>
+<h2>Before shipping an agent change</h2>
+<ul>
+<li>[ ] Answer key and baseline exist, and both scores are in the pull request.</li>
+<li>[ ] The output sits in one cell of the table above, and its check is in code.</li>
+<li>[ ] Cost per run is capped and recorded.</li>
+<li>[ ] Anything chosen after seeing test results is disclosed.</li>
+</ul></div></details>
+
+  <details><summary>Related project <small>the product this extends</small></summary><div class="read">
+    <p><a href="https://alexandrecela10.github.io/projects/lender-watch/">Lender Watch</a>: matches your list of companies to lender filings and flags markdowns, with the filing as proof.</p>
+  </div></details>
+
+  <details><summary>How it was built with PM OS <small>the product process</small></summary>
+    <div class="scroll"><table>
+      <tr><th>Step</th><th>What happened</th></tr>
+      <tr><td>Intent</td><td>Four questions, each with a metric and "unobserved" where no baseline existed</td></tr>
+      <tr><td>Build</td><td>Data, model, tests, app tab, each step run and checked</td></tr>
+      <tr><td>Results report</td><td>Decisions first, failures and the label change disclosed</td></tr>
+      <tr><td>Goals and state files</td><td>10 yes-or-no exit criteria; 8 met, 2 open</td></tr>
+      <tr><td>Case study</td><td>This page, every number traced to a results file</td></tr>
+    </table></div>
+  </details>
+</div>
+
+<footer>Alexandre Cela · December 2026 · Public data only. Not investment advice.</footer>
+</div>
+</body>
+</html>

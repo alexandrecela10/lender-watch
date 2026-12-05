@@ -21,8 +21,12 @@ dependencies = [
 [dependency-groups]
 dev = [
     "markdown>=3.11.4",
+    "matplotlib>=3.11.2",
     "pytest>=9.2.0",
     "ruff>=0.17.3",
+]
+lab = [
+    "mlflow>=3.18.0",
 ]
 
 [tool.pytest.ini_options]

@@ -83,7 +83,9 @@ def check_and_make_run(
     from erm import assist
     from erm.connectors.bdc import PROFILE
 
-    result = assist.check_list(engine, rows, PROFILE, as_of=as_of, source=source)
+    result = assist.check_list(
+        engine, rows, PROFILE, as_of=as_of, source=source, record_shown=False
+    )
     return make_run(result, list_id, ran_at=ran_at)
 
 

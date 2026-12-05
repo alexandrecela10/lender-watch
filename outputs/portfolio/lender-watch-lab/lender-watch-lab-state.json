@@ -1,0 +1,14 @@
+{
+  "page": "outputs/portfolio/lender-watch-lab/index.html",
+  "updated": "2026-12-01",
+  "decided": [
+    "Hero stats are value metrics: top-2% hit rate, share of markdowns caught, extraction accuracy, users (0).",
+    "Intent, results report and agent standard embedded in full as source documents.",
+    "Demo button points to the hosted app; the Lab tab needs a deploy first, stated next to the button."
+  ],
+  "open": [
+    "Publish to the portfolio hub and link it from the Lender Watch case study: needs approval.",
+    "Deploy the app so the Lab tab is live on the hosted demo: a person runs it.",
+    "Add a screenshot of the Lab tab to the page once deployed."
+  ]
+}

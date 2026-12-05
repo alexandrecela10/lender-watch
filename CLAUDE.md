@@ -5,7 +5,7 @@
 **Brief and decisions:** `outputs/opportunity-analyses/`, then `outputs/prds/`. Earlier drafts: `docs/archive/PRD_1.md`, `docs/archive/CLAUDE_1.md` (context only, not binding).
 
 **Hard constraints**
-- Public data only (SEC EDGAR, SEC BDC data sets, sponsor websites). No employer, client or counterparty data. Never name an organisation Alexandre is applying to; company names from public sources are fine.
+- Public data only (SEC EDGAR, SEC BDC data sets, sponsor websites). No employer, client or counterparty data. Company names from public sources are fine.
 - Every fact keeps its source (filing URL + row). No uncited value is ever shown.
 - Pain is inferred from public signals until real LP users are interviewed. Say so in every document.
 - Core engine stays source-agnostic so other side projects and customers can plug in their own lists and sources.
@@ -17,10 +17,11 @@
 ## Commands
 
 Run from the repo root. Healthy output in brackets.
-- `make test`: runs `uv run pytest` [`522 passed`, about 5 minutes; the first run on a machine adds about 100 seconds to build the app's search index]
+- `make test`: runs `uv run pytest` [`571 passed`, about 7 minutes; the first run on a machine adds about 100 seconds to build the app's search index]
 - `make lint`: runs `ruff check` and `ruff format --check` [`All checks passed!` then `N files already formatted`; any `Would reformat` line is a failure]
 - `make evals`: offline eval gate, `uv run python -m eval.offline`, thresholds in `evals/thresholds.yaml` [`precision 1.000`, `recall 0.936`, `PASS`]. It replays saved name-search hits and judge verdicts, so it only re-tests the exact-name rule live.
 - `make bands`: compares the share of names needing a person's review with the provisional range in `evals/bands.yaml`, `uv run python -m eval.bands` [`No check made` until enough runs exist, or `No action needed`; it exits 1 and writes a draft intent when the share is outside the range]
+- `make impact`: is anyone using it, what do they do with its flags, what could it be worth; writes `outputs/impact/`. It reads `data/metrics.sqlite` and replays a scripted demo, no network [`Wrote .../report.md`, then one line on real use]. Runs count as real only after `real_use_since` in `evals/impact.yaml`. Alexandre sets that date; never fill it in. `minutes_per_manual_check` is 15, an estimate nobody has timed; never change it without Alexandre or call it measured. Never present demo or builder runs as use
 - `make ledger`: what the coding agents on this repo used, `uv run python -m factory.ledger --report outputs/analyses/factory-ledger.md` [`Sessions recorded: N`, a table per merged pull request, then `Wrote N records to data/factory/ledger.jsonl`]. Reads Claude Code's session files on this computer and asks GitHub for merged pull requests; no AI model. Dollars are estimated from tokens at the list prices in `factory/prices.yaml`, never billed amounts. Add `--no-github` to run with no network
 - `make run`: the review app, `uv run streamlit run app/review.py` [Streamlit prints a local URL]
 - `make desk`: the workbook with an assistant, `uv run python -m app.desk.server` [prints `Analyst Desk is ready` and a local URL; first run on a machine adds about 100 seconds]
@@ -36,6 +37,7 @@ Run from the repo root. Healthy output in brackets.
 - Prototype on synthetic data, this computer only: `uv run python scripts/make_synthetic.py --seed 2026` rebuilds `data/synthetic/` [`Wrote .../data/synthetic`, files identical to git]; `uv run python -m eval.letters --live` sends the 20 synthetic letters to Anthropic and scores the reader, about $0.13 [`Events found: 27 of 27`]. In the tools, the reader and the explainer's wording call Anthropic only with `LW_PROTOTYPE_AI=1`
 - `uv run python scripts/make_manifest.py --base-url <https url>`: writes the Excel add-in manifest for one address [`Wrote ... for <url>`]
 - `uv run python -m eval.plan_drift plans/<plan>.md <step>`: run right after each build step's commit, then amend the commit with the log; lists files changed outside the step's plan and appends a row to `plans/<plan>-drift.md` [one row, `none` when the build matches the plan]. The log is the control for plan drift: it flags a departure for the reviewer and blocks nothing. Updating the plan in the same commit is optional
+- `make lab`: Lender Watch Lab, rebuilds `data/lab/panel.parquet` from `data/raw/bdc/` (about 1 minute) and reruns the walk-forward markdown test, writing `lab/results/` and an MLflow run in `data/lab/mlflow.db` [`boosting minus plain rule ... 95% range: +0.037 to +0.069` on the 23 cached files]. Extraction check: `uv run python -m lab.extract --rows 60 --live`, about $0.17 [`44` rows located, Claude 44 of 44 fair values]. Matching: `uv run python -m lab.matching learned|sheet|agree`. Results and limits: `outputs/analyses/lender-watch-lab.md`
 - `make hooks`: run once after cloning: installs the git pre-commit key scan [`pre-commit key scan installed`]
 - `make dev`: the review app in Docker, public data, no key [serves on port 8501]
 - `make rehearse-rollback GOOD=<commit> NEW=<commit>`: tries a rollback in a separate Docker project; real prod is not touched [ends with `== PASS`]
