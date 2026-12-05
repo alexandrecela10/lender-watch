@@ -1,4 +1,4 @@
-.PHONY: test lint evals run desk excel mcp tracker tracker-demo loop-demo service hooks dev prod prod-down rollback approve-prod rehearse-rollback
+.PHONY: lab test lint evals run desk excel mcp tracker tracker-demo loop-demo service hooks dev prod prod-down rollback approve-prod rehearse-rollback
 
 test:
 	uv run pytest
@@ -81,3 +81,8 @@ host-deploy:
 # Usage: make rehearse-rollback GOOD=<commit> NEW=<commit>
 rehearse-rollback:
 	./scripts/rehearse-rollback.sh $(GOOD) $(NEW)
+
+# Lender Watch Lab: rebuild the company-quarter panel and rerun the walk-forward test (needs SEC files in data/raw/bdc).
+lab:
+	uv run python -m lab.panel --raw data/raw/bdc --out data/lab/panel.parquet
+	uv sync --group lab && uv run python -m lab.predict

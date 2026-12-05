@@ -18,6 +18,7 @@ import pandas as pd
 import streamlit as st
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from app.lab_tab import show_lab
 from erm import telemetry
 from erm.api import (
     FLAG_LABELS,
@@ -367,7 +368,9 @@ st.caption(
     f"and a person hasn't checked them yet. [Read the case study]({CASE_STUDY})."
 )
 
-tab_list, tab_review = st.tabs(["Your list", "Matches to confirm"])
+tab_list, tab_review, tab_lab = st.tabs(
+    ["Your list", "Matches to confirm", "Lab: early warning"]
+)
 
 with tab_list:
     st.markdown("#### Step 1: Pick a list")
@@ -393,3 +396,6 @@ with tab_list:
 
 with tab_review:
     show_review(engine, st.session_state.get("results") or [])
+
+with tab_lab:
+    show_lab()
