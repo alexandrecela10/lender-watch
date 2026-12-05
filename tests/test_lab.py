@@ -207,3 +207,45 @@ def test_missing_quarter_gives_no_label():
     p = P.build_panel(lend).set_index(["company", "period"])
     assert np.isnan(p.loc[("acme", "2025-03-31"), "event"])
     assert np.isnan(p.loc[("acme", "2025-09-30"), "last_change"])
+
+
+def test_first_filing_ignores_later_amendments(tmp_path):
+    # The lender filed at 80, then amended to 60 months later. "first" uses only what was known at the time.
+    cols = P.META + [
+        "Investment, Identifier Axis",
+        "Investment Owned, Balance, Principal Amount",
+        "Adjusted cost basis",
+        "Initial fair value of Investment",
+    ]
+    base = ["1", "L", "2025-06-30", "0", "2025-06-30"]
+    rows = [
+        [
+            "a1",
+            *base,
+            "2025-08-10",
+            "u",
+            "Acme Holdings, LLC | First lien",
+            "100",
+            "100",
+            "80",
+        ],
+        [
+            "a2",
+            *base,
+            "2026-02-01",
+            "u",
+            "Acme Holdings, LLC | First lien",
+            "100",
+            "100",
+            "60",
+        ],
+    ]
+    f = tmp_path / "soi.tsv"
+    pd.DataFrame(rows, columns=cols).to_csv(f, sep="\t", index=False)
+    assert P.load_own_schedules([f]).pct_par.tolist() == [60.0]
+    assert P.load_own_schedules([f], keep="first").pct_par.tolist() == [80.0]
+
+
+def test_unknown_keep_is_refused():
+    with pytest.raises(ValueError, match="keep"):
+        P.load_own_schedules([], keep="last")  # refused before any file is read
