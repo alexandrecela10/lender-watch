@@ -98,7 +98,7 @@ The first run showed 3 misses per field. All 3 were the test's fault: it matched
 - Lenders' values are their own estimates, not market prices.
 - A company that repays or is written off leaves the data and has no label. Both outcomes are missed.
 - Non-accrual is tagged on 8 rows in a recent month, so it can't be a label.
-- Amended filings: 8 of 2,067 lender-quarters were filed twice, 4 after the next quarter's filings were out. Each amendment repeats the original's values, so using only first filings gives the same result (0.292). The loader's `keep="first"` option reruns this check.
+- Amended filings: 8 of 2,058 lender-quarters were filed twice, 4 after the next quarter's filings were out. Each amendment repeats the original's values, so using only first filings gives the same result (0.292). The loader's `keep="first"` option reruns this check.
 - Extraction rows were picked where the tagged fair value is printed in the row, so Claude's 44 of 44 on fair value is partly built in. Cost and amount owed are the fairer test: 43 of 44.
 - The company key is a simple rule on lenders' text. On the matching answer key it splits 2 of 32 companies (both borrow under another name) and merges 1 of 450 other-company loans. Before its word lists were tuned on those same errors it split 6. Rebuilding with the tuned key moved the model from 0.290 to 0.288; fixing the label's end level (below) moved it to 0.292.
 - No LP has used this. That a 5-point fall matters to them is inferred.

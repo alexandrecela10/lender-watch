@@ -11,7 +11,7 @@
     "MLflow is an optional dependency group (uv sync --group lab), tracking to data/lab/mlflow.db.",
     "Company key measured on the matching answer key (lab/keycheck.py): splits 2 of 32 companies, both aliases; merges 1 of 450. Word lists were tuned on these errors (6 splits before), so optimistic.",
     "Independent review 2026-12-05: end level now uses the same lenders as the fall (1 label changed, 0.288 to 0.292); changes across a missing quarter are dropped; top-5% hit rate is per quarter; app verdicts follow the numbers; a dry extraction run no longer overwrites saved results.",
-    "Amended filings measured 2026-12-05: 4 of 2,067 lender-quarters amended after the next quarter, same values as the originals; first-filing rerun gives 0.292, identical. No look-ahead in this data."
+    "Amended filings measured 2026-12-05: 4 of 2,058 lender-quarters amended after the next quarter, same values as the originals; first-filing rerun gives 0.292, identical. No look-ahead in this data."
   ],
   "open": [
     "Person labels on data/eval/person_label_sheet.csv (313 pairs, 26 companies), then lab.matching agree.",

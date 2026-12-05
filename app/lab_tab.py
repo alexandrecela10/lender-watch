@@ -186,7 +186,7 @@ def show_prediction(s: dict) -> None:
     )
 
     w = RESULTS / "watchlist.csv"
-    wl = pd.read_csv(w) if w.exists() and w.stat().st_size else pd.DataFrame()
+    wl = pd.read_csv(w) if w.exists() and w.read_text().strip() else pd.DataFrame()
     if not wl.empty:
         st.markdown(f"**Highest chance of a markdown after {wl.period.iloc[0]}**")
         st.dataframe(
@@ -333,7 +333,7 @@ def show_lab() -> None:
             "No lab results saved yet. Run `uv run python -m lab.panel` then `uv run python -m lab.predict`."
         )
         return
-    shares = {round(r["screen_share"], 4) for r in s.get("screens", [])}
+    shares = {round(r.get("screen_share", -1), 4) for r in s.get("screens") or []}
     if not s.get("test_quarters") or not {0.02, 0.05} <= shares:
         st.info("The saved lab results are incomplete. Rerun `make lab`.")
         return

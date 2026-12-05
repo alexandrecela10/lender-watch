@@ -244,3 +244,8 @@ def test_first_filing_ignores_later_amendments(tmp_path):
     pd.DataFrame(rows, columns=cols).to_csv(f, sep="\t", index=False)
     assert P.load_own_schedules([f]).pct_par.tolist() == [60.0]
     assert P.load_own_schedules([f], keep="first").pct_par.tolist() == [80.0]
+
+
+def test_unknown_keep_is_refused():
+    with pytest.raises(ValueError, match="keep"):
+        P.load_own_schedules([], keep="last")  # refused before any file is read
