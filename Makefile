@@ -14,6 +14,12 @@ evals:
 tool-choice:
 	uv run python -m eval.tool_choice --live --summary tool-choice-summary.md
 
+# Is anyone using it, what do they do with its flags, what could it be worth? Writes outputs/impact/. No network.
+# MINUTES=<n> tries a value for the one assumption: minutes to check one company by hand.
+.PHONY: impact
+impact:
+	uv run python -m eval.impact $(if $(MINUTES),--minutes $(MINUTES))
+
 .PHONY: bands
 bands:
 	uv run python -m eval.bands

@@ -301,6 +301,7 @@ def register(
                 owner=owner(),
                 source=source,
                 max_names=max_names,
+                record_shown=with_confirm,  # the public demo saves nothing
             ),
             notice,
         )

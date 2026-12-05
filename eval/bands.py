@@ -224,7 +224,7 @@ Systems: matching in `erm/`, saved decisions, the optional AI judge, the run rec
 
 ## Constraints
 
-- Public data only. Never name an organisation Alexandre is applying to.
+- Public data only. Name no employer, client or counterparty.
 - Every fact keeps its source.
 - Run records hold counts only. Diagnosis must not add company names to them.
 - The AI judge stays off by default.

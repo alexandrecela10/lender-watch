@@ -10,6 +10,6 @@ Done means every line resolves to yes.
 - [ ] An unclear match changes only after a person answers, and the answer survives a re-run.
 - [ ] With Claude off, no outside call is made.
 - [ ] The video is under 60 seconds and shows only output from the running app.
-- [ ] No organisation the PM is applying to is named in code, docs or video.
+- [ ] No employer, client or counterparty is named in code, docs or video.
 
 **Passing bar:** all 9 lines.

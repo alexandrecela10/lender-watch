@@ -42,7 +42,7 @@ Systems: the Lender Watch tool and its saved answers, a new set of written measu
 
 - Real companies carry real lender data and invented ownership stakes only. Invented revenue, earnings, debt or letters go on invented companies.
 - Every synthetic value is marked synthetic wherever a real value shows a filing link.
-- The synthetic investor, its funds and its managers are invented. Never name an organisation Alexandre is applying to.
+- The synthetic investor, its funds and its managers are invented. Name no employer, client or counterparty.
 - The two AI functions are off by default and send text to Anthropic only when the person turns them on. Synthetic letters only.
 - A person confirms every event before it changes a number.
 - All labels in any answer key are Claude's until a person checks them.

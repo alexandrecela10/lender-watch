@@ -19,7 +19,7 @@ from pathlib import Path
 import anthropic
 import pandas as pd
 
-from erm import telemetry
+from erm import actions, telemetry
 from erm.match import judge as judge_mod
 from erm.match.features import compute
 from erm.match.rules import is_clear_exact
@@ -394,7 +394,7 @@ class Engine:
             if str(in_path).endswith((".xlsx", ".xls"))
             else pd.read_csv(in_path)
         )
-        summary, loans = [], []
+        summary, loans, shown = [], [], []
         for r in t.to_dict("records"):
             ctx = {
                 "sector": r.get(sector_column) if sector_column else None,
@@ -405,6 +405,9 @@ class Engine:
             telemetry.count_result(out)
             summary.append(summary_row(out))
             loans += loan_rows(name, out)
+            if out["facts"]:
+                shown.append((name, out["as_of"], out["flags"]["level"]))
+        actions.flags_shown(self.store, LOCAL, shown)
         result = pd.concat([t, pd.DataFrame(summary)], axis=1)
         write_workbook(result, pd.DataFrame(loans, columns=LOAN_COLUMNS), out_path)
         return result
@@ -421,6 +424,7 @@ class Engine:
         d = self.store.save(
             name, mention_key, "match" if same else "no_match", PERSON, reason, owner
         )
+        actions.on_match(self.store, owner, d.pair_id, same)
         log.info("person_answer", extra={"decided_by": PERSON, "verdict": d.verdict})
         return asdict(d)
 
@@ -428,6 +432,7 @@ class Engine:
         self, pair: str, accept: bool, reason: str = "", owner: str = LOCAL
     ) -> dict:
         d = self.store.review(pair, accept, reason, owner)
+        actions.on_match(self.store, owner, d.pair_id, accept)
         log.info("person_answer", extra={"decided_by": PERSON, "verdict": d.verdict})
         return asdict(d)
 

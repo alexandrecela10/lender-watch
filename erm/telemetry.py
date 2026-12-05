@@ -59,6 +59,7 @@ ALLOWED = {
     "cost_usd",
     "judge_calls",
     "judge_cost_usd",
+    "action",  # one word from erm/actions.py, such as "confirmed"
 }
 
 log = logging.getLogger("erm.telemetry")
@@ -71,6 +72,9 @@ _session_id: contextvars.ContextVar[str] = contextvars.ContextVar(
 )
 _source: contextvars.ContextVar[str | None] = contextvars.ContextVar(
     "source", default=None
+)
+_metrics_path: contextvars.ContextVar[Path | None] = contextvars.ContextVar(
+    "metrics_path", default=None
 )
 _stats: contextvars.ContextVar[RunStats | None] = contextvars.ContextVar(
     "run_stats", default=None
@@ -112,6 +116,20 @@ def configure(level: str | None = None, stream=None) -> None:
 def set_session(session_id: str) -> None:
     """One anonymous id per Streamlit session; CLI and MCP keep the per-process default."""
     _session_id.set(session_id)
+
+
+def current() -> dict:
+    """The ids of the run in progress. `request_id` and `source` are None outside a run."""
+    return {
+        "request_id": _request_id.get(),
+        "session_id": _session_id.get(),
+        "source": _source.get(),
+    }
+
+
+def current_metrics_path() -> Path:
+    """The metrics file in use: the run's own, then ERM_METRICS_PATH, then the default."""
+    return Path(_metrics_path.get() or os.environ.get("ERM_METRICS_PATH", METRICS_PATH))
 
 
 @dataclass
@@ -171,6 +189,16 @@ def write_metrics(path: Path, row: dict) -> None:
 
 
 @contextmanager
+def request() -> Iterator[None]:
+    """A request id for a small action outside a run, such as one click. Inside a run, the run's own id stays."""
+    token = _request_id.set(_request_id.get() or str(uuid.uuid4()))
+    try:
+        yield
+    finally:
+        _request_id.reset(token)
+
+
+@contextmanager
 def run(
     source: str, judge_on: bool = False, metrics_path: Path | None = None
 ) -> Iterator[RunStats]:
@@ -179,6 +207,7 @@ def run(
     rid_token = _request_id.set(str(uuid.uuid4()))
     src_token = _source.set(source)
     stats_token = _stats.set(stats)
+    path_token = _metrics_path.set(metrics_path)
     started_at = dt.datetime.now(dt.UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
     t0 = time.monotonic()
     status, error_type = "ok", None
@@ -205,10 +234,7 @@ def run(
             "judge_cost_usd": stats.judge_cost_usd,
         }
         try:
-            write_metrics(
-                Path(metrics_path or os.environ.get("ERM_METRICS_PATH", METRICS_PATH)),
-                row,
-            )
+            write_metrics(current_metrics_path(), row)
         except (sqlite3.Error, OSError) as e:
             log.warning("metrics_write_failed", extra={"error_type": type(e).__name__})
         fields = {
@@ -219,6 +245,7 @@ def run(
         fields["judge_on"] = judge_on
         log.info("run_finished", extra={**fields, "error_type": error_type})
         flush_traces()
+        _metrics_path.reset(path_token)
         _stats.reset(stats_token)
         _source.reset(src_token)
         _request_id.reset(rid_token)

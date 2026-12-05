@@ -19,7 +19,7 @@ import os
 from collections.abc import Callable
 from pathlib import Path
 
-from erm import alert_judge, alert_review, assist, changes, runs
+from erm import actions, alert_judge, alert_review, assist, changes, runs, telemetry
 from erm.connectors.bdc import PROFILE
 from erm.store import PERSON, VERDICTS
 
@@ -43,7 +43,8 @@ MARK_ALERT = """Record a person's verdict on one alert from what_changed. Call i
 verdict, in their own words; never choose it yourself. `verdict` is one of: "early_warning" (right company, real
 stress), "wrong_company" (a false alarm from a matching mistake), "not_stressed" (right company, but the drop isn't
 stress). `lender_names` is optional: for "wrong_company", the lender name(s) that are not their company, separated by
-";". The verdict is saved for that person, beats Claude's, and never changes a number. Returns first `table`: one
+";". `changed_decision` is optional: true or false, only if the person said whether this alert changed what they
+plan to do. The verdict is saved for that person, beats Claude's, and never changes a number. Returns first `table`: one
 row with the verdict, who decided and whether Claude agreed. Show it as it is."""
 
 
@@ -139,7 +140,13 @@ def _run_for(
     if path.exists():
         return runs.load_run(path)
     result = assist.check_list(
-        engine, rows, PROFILE, as_of=as_of, owner=owner, source=source
+        engine,
+        rows,
+        PROFILE,
+        as_of=as_of,
+        owner=owner,
+        source=source,
+        record_shown=False,  # what_changed records the alerts it shows, not both quarters
     )
     run = runs.make_run(result, list_id, run_id=run_id)
     runs.save_run(run, folder)
@@ -232,6 +239,15 @@ def register(
             found["counts"]["by_engine"],
             "on" if client else "off",
         )
+        actions.flags_shown(
+            e.store,
+            who,
+            [
+                (c["name"], found["to_quarter"], c["flag_after"])
+                for c in found["at_company"] + found["by_engine"]
+            ],
+            source,
+        )
         shown = {
             "from_quarter": found["from_quarter"],
             "to_quarter": found["to_quarter"],
@@ -251,7 +267,11 @@ def register(
 
     @mcp.tool(name="mark_alert", description=MARK_ALERT)
     def mark_alert(
-        alert_id: str, verdict: str, reason: str = "", lender_names: str = ""
+        alert_id: str,
+        verdict: str,
+        reason: str = "",
+        lender_names: str = "",
+        changed_decision: bool | None = None,
     ) -> dict:
         verdict = verdict.strip().lower().replace(" ", "_")
         if verdict not in VERDICTS:
@@ -271,10 +291,23 @@ def register(
                 alert, run, verdict, PERSON, reason, policy, who
             )
         )
+        events = [
+            actions.CONFIRMED if verdict == "early_warning" else actions.DISMISSED
+        ]
+        if changed_decision is not None:
+            events.append(
+                actions.DECISION_CHANGED
+                if changed_decision
+                else actions.DECISION_UNCHANGED
+            )
+        with telemetry.run(f"{source}_answer", judge_on=False):
+            for event in events:
+                actions.on_flag(e.store, who, alert["name"], run["as_of"], event)
         judged = [
             m for m in e.store.marks(who, alert_id=alert_id) if m.decided_by != PERSON
         ]
-        log.info("mark_alert: alert %s marked by a person", alert_id)
+        # No alert id here: it is made from the company name (specs/instrumentation-state.json).
+        log.info("mark_alert: one alert marked by a person")
         saved = {
             "saved": True,
             "alert_id": alert_id,

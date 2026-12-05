@@ -188,6 +188,7 @@ def create_app(
                 owner=current_owner(),
                 source="service_api",
                 max_names=MAX_NAMES,
+                record_shown=not demo,
             )
         except ValueError as e:
             return JSONResponse({"error": str(e)}, status_code=400)

@@ -21,6 +21,7 @@ data/eval/*_batch_id.txt
 data/demo/*_enriched.xlsx
 .claude/worktrees/
 data/metrics.sqlite
+data/demo_usage.sqlite
 tool-choice-summary.md
 
 # Saved runs and email digests hold company names: local only
