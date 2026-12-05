@@ -51,7 +51,7 @@
 
 **Label change, disclosed.** The first label was "falls 5 points or more" with no floor. Under it, boosting tied the rule (0.228 against 0.230). Reading the model's watchlist showed loans valued at 108% and 114% of par near the top. A fall from 108 to 101 is repricing, not stress. So the label gained "ends below 95% of par". The change came from reading names, not from test scores, but it was made after the test was first run. Treat the gain as one honest iteration, not a pre-registered result.
 
-**Review fix, disclosed.** An independent code review found that "ends below 95%" used every lender, while the fall used only lenders present in both quarters. Now both use the same lenders. One label changed, and the model moved from 0.288 to 0.292. A check also now drops any change across a missing quarter.
+**Review fix, disclosed.** An independent code review found that "ends below 95%" used every lender, while the fall used only lenders present in both quarters. Now both use the same lenders. One label changed. Retraining on it moved the model from 0.288 to 0.292, a shift well inside the 95% range. A check also now drops any change across a missing quarter.
 
 ## 2. Reading filings
 
@@ -98,7 +98,7 @@ The first run showed 3 misses per field. All 3 were the test's fault: it matched
 - Lenders' values are their own estimates, not market prices.
 - A company that repays or is written off leaves the data and has no label. Both outcomes are missed.
 - Non-accrual is tagged on 8 rows in a recent month, so it can't be a label.
-- A lender's amended filing replaces its original, even if filed after the next quarter. That is a small look-ahead, not measured.
+- Amended filings: 8 of 2,058 lender-quarters were filed twice, 4 after the next quarter's filings were out. Each amendment repeats the original's values, so using only first filings gives the same result (0.292). The loader's `keep="first"` option reruns this check.
 - Extraction rows were picked where the tagged fair value is printed in the row, so Claude's 44 of 44 on fair value is partly built in. Cost and amount owed are the fairer test: 43 of 44.
 - The company key is a simple rule on lenders' text. On the matching answer key it splits 2 of 32 companies (both borrow under another name) and merges 1 of 450 other-company loans. Before its word lists were tuned on those same errors it split 6. Rebuilding with the tuned key moved the model from 0.290 to 0.288; fixing the label's end level (below) moved it to 0.292.
 - No LP has used this. That a 5-point fall matters to them is inferred.

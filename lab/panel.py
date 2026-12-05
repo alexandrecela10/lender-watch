@@ -72,8 +72,13 @@ def company_key(raw: str) -> str | None:
     return key if len(key) >= 3 else None
 
 
-def load_own_schedules(paths: list[Path]) -> pd.DataFrame:
-    """Rows from each filing's own schedule at a calendar quarter end, latest filing per lender and date."""
+def load_own_schedules(paths: list[Path], keep: str = "latest") -> pd.DataFrame:
+    """Rows from each filing's own schedule at a calendar quarter end, one filing per lender and date.
+
+    keep="latest" uses amendments; keep="first" uses only what was filed first, as known at the time.
+    """
+    if keep not in ("latest", "first"):
+        raise ValueError(f'keep must be "latest" or "first", not {keep!r}')
     frames = []
     want = META + list(COLUMNS) + list(EXTRA)
     for path in paths:
@@ -92,8 +97,17 @@ def load_own_schedules(paths: list[Path]) -> pd.DataFrame:
     h = pd.concat(frames, ignore_index=True).rename(
         columns=COLUMNS | EXTRA | {"name": "lender"}
     )
-    latest = h.groupby(["cik", "ddate"]).filed.transform("max")
-    h = h[h.filed == latest]
+    # One filing per lender and quarter, so two filings on the same day never double-count positions.
+    chosen = (
+        h[["cik", "ddate", "filed", "adsh"]]
+        .drop_duplicates()
+        .sort_values(["filed", "adsh"])
+        .groupby(["cik", "ddate"])
+        .adsh.agg("last" if keep == "latest" else "first")
+        .rename("chosen")
+    )
+    h = h.join(chosen, on=["cik", "ddate"])
+    h = h[h.adsh == h.chosen].drop(columns="chosen")
     h = h.assign(period=h.ddate).drop(columns=["ddate", "qtrs"])
     for c in list(COLUMNS.values()) + list(EXTRA.values()):
         if c not in h:

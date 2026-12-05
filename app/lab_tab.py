@@ -116,14 +116,27 @@ def show_prediction(s: dict) -> None:
     with left:
         st.markdown("**Do the model's odds mean what they say?**")
         cal = pd.DataFrame(s["calibration_boosting"])
-        chart = pd.DataFrame(
-            {
-                "predicted_pct": cal.predicted * 100,
-                "Happened": cal.observed * 100,
-                "Perfect": cal.predicted * 100,
-            }
-        ).set_index("predicted_pct")
-        st.line_chart(chart, x_label="Predicted chance, %", y_label="Marked down, %")
+        long = pd.concat(
+            [
+                pd.DataFrame(
+                    {"predicted": cal.predicted * 100, "marked": cal.observed * 100}
+                ).assign(line="Happened"),
+                pd.DataFrame(
+                    {"predicted": cal.predicted * 100, "marked": cal.predicted * 100}
+                ).assign(line="Perfect"),
+            ]
+        )
+        st.altair_chart(
+            alt.Chart(long)
+            .mark_line(point=True)
+            .encode(
+                x=alt.X("predicted:Q", title="Predicted chance, %"),
+                y=alt.Y("marked:Q", title="Marked down, %"),
+                color=alt.Color("line:N", title=None),
+            )
+            .properties(height=260),
+            width="stretch",
+        )
         st.caption(
             "Each point is a tenth of test companies, grouped by the model's chance. Close to the Perfect line means "
             "a 20% chance happens about 20% of the time."
@@ -173,7 +186,7 @@ def show_prediction(s: dict) -> None:
     )
 
     w = RESULTS / "watchlist.csv"
-    wl = pd.read_csv(w) if w.exists() else pd.DataFrame()
+    wl = pd.read_csv(w) if w.exists() and w.read_text().strip() else pd.DataFrame()
     if not wl.empty:
         st.markdown(f"**Highest chance of a markdown after {wl.period.iloc[0]}**")
         st.dataframe(
@@ -320,7 +333,8 @@ def show_lab() -> None:
             "No lab results saved yet. Run `uv run python -m lab.panel` then `uv run python -m lab.predict`."
         )
         return
-    if not s.get("test_quarters") or not s.get("screens"):
+    shares = {round(r.get("screen_share", -1), 4) for r in s.get("screens") or []}
+    if not s.get("test_quarters") or not {0.02, 0.05} <= shares:
         st.info("The saved lab results are incomplete. Rerun `make lab`.")
         return
     e, m = _load("extraction.json"), _load("matching.json")
