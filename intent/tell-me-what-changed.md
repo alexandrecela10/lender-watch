@@ -37,7 +37,7 @@ Systems: a new module in `erm/` for the comparison, `erm/signals.py` (flags, rea
 
 ## Constraints
 
-- Public data only. Never name an organisation Alexandre is applying to.
+- Public data only. Name no employer, client or counterparty.
 - An alert is a fact with a source, not advice. A single small position never triggers one. Flags keep using the size-weighted average.
 - A change in how names are matched is not a change in the company. Report the two separately.
 - Step 3 follows the published specification. No home-made version of it.

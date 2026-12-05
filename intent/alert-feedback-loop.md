@@ -57,7 +57,7 @@ Systems: alerts from `intent/tell-me-what-changed.md`, the saved answers in `erm
 
 ## Constraints
 
-- Public data only. Never name an organisation Alexandre is applying to.
+- Public data only. Name no employer, client or counterparty.
 - A person's verdict beats every automated answer, as with `confirm_match`.
 - All labels so far are Claude's. Verdicts from a person are stored as `decided_by: person` and never mixed up with Claude's.
 - A verdict is about one alert in one quarter. It does not silence the company for later quarters.

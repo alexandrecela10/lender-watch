@@ -39,7 +39,7 @@ Systems: `erm/lender_tools.py`, `erm/mcp_server.py`, `erm/service.py` (the hoste
 
 ## Constraints
 
-- Public data only. Never name an organisation Alexandre is applying to.
+- Public data only. Name no employer, client or counterparty.
 - The table shows the engine's numbers as they are. The assistant never recalculates them.
 - The online version uses the public sample data, with the AI judge off and no key. It does not offer the tool that saves a person's answer, until there is a login.
 - A list sent to the online version leaves the person's computer. The tool says so, and says it is for public names only.

@@ -6,7 +6,7 @@
     "Three ways in share one set of tools: invoke, ask, or be offered it at a failed lookup.",
     "The offer is triggered by code, so no company name leaves the computer to make it.",
     "Claude mode is off by default and needs a person to turn it on.",
-    "Application targets are not named in the video or the repo; the video says 'analyst'."
+    "Private organisations are not named in the video or the repo; the video says 'analyst'."
   ],
   "open": [
     "Run the add-in inside real Excel: Excel isn't installed on the build machine.",

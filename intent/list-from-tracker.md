@@ -34,7 +34,7 @@ Systems: a new folder for the stand-in tracker (name to agree in the plan), `doc
 
 ## Constraints
 
-- Public data only. The stand-in tracker holds public names. Never name an organisation Alexandre is applying to.
+- Public data only. The stand-in tracker holds public names. Name no employer, client or counterparty.
 - A real portfolio list is confidential. This intent proves the pattern on public names. It does not connect to any real system.
 - The assistant carries the list between the two systems. The engine never logs in to the tracker.
 
