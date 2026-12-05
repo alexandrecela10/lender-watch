@@ -1,0 +1,28 @@
+# Settings for the adoption and impact report (`make impact`, eval/impact.py). Alexandre sets both values.
+
+# ASSUMPTION, UNOBSERVED. Minutes an analyst needs to check one company against lender filings by hand.
+# 15 is an estimate nobody has timed. Claude chose it on 2026-12-04, when Alexandre asked for Claude's estimate.
+# It reuses two assumptions in outputs/opportunity-analyses/lp-credit-readthrough-opportunity.md (problems 1 and 2).
+# Replace it with a timed check by a real analyst. If emptied, the report shows the formula and no hours.
+# To try a value without saving it: make impact MINUTES=<number>
+minutes_per_manual_check: 15
+minutes_basis: "10 minutes to find the company's loans, plus 5 to check the matches. An estimate. Nobody has timed it."
+
+# The day the first real person, outside the build, starts using the tool (YYYY-MM-DD, UTC).
+# Empty means nobody has. Every run so far is then counted as "builder runs", never as real use.
+real_use_since:
+
+# Run tags that can come from a person. Anything else is never counted as real use, whatever the date.
+real_sources:
+  - app
+  - app_answer
+  - cli
+  - desk
+  - desk_answer
+  - desk_export
+  - mcp
+  - mcp_answer
+  - service_api
+  - service_api_answer
+  - service_mcp
+  - service_mcp_answer

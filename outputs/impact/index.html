@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lender Watch impact</title><style>
+/* VOICE work: shown to a colleague in two minutes
+   IDEA a ruled planning sheet, one finding and the evidence under it
+   PICTURE the funnel, full width, with its counts
+   COLOUR stone ground, white panels, black marks, brick for the demo warning and the last step
+   TYPE system grotesk, four sizes
+   LAYOUT finding and funnel first, worth and quality side by side, then how it is counted; one column on a phone */
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--panel:light-dark(#fff,#22201d);
+--ink:light-dark(#141312,#f1eeea);--soft:light-dark(#5a5650,#b5afa7);--line:light-dark(#cfcac2,#3d3934);
+--mark:light-dark(#141312,#d9d3ca);--accent:light-dark(#b8321b,#ff8166);--track:light-dark(#efece7,#2e2b27)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Helvetica Neue",Helvetica,Arial,sans-serif}
+.demo{background:#b8321b;color:#fff;padding:12px max(5vw,16px);font-weight:700;position:sticky;top:0;z-index:1}
+main{max-width:1120px;margin:0 auto;padding:32px max(3vw,16px) 48px}
+h1{font-size:clamp(30px,4.4vw,46px);line-height:1.06;letter-spacing:-.02em;margin:0 0 12px;text-wrap:balance;max-width:22ch}
+h2{font-size:21px;line-height:1.25;margin:0 0 4px}
+p{margin:0 0 12px;max-width:68ch}
+.soft{color:var(--soft);font-size:14px}
+section{background:var(--panel);padding:24px;margin-top:20px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.bar{display:grid;grid-template-columns:11em minmax(0,1fr) 2.5em;gap:14px;align-items:center;margin-top:14px}
+.bar b{font-size:24px;font-variant-numeric:tabular-nums}
+.track{background:var(--track);height:34px}
+.fill{background:var(--mark);height:100%}
+.bar:last-of-type .fill{background:var(--accent)}
+dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:16px;margin:20px 0 0;border-top:1px solid var(--line);padding-top:16px}
+dt{color:var(--soft);font-size:14px}dd{margin:0;font-size:21px;font-weight:700}
+label{display:block;font-weight:700;margin:16px 0 6px}
+input{font:inherit;font-size:21px;width:6em;min-height:44px;padding:6px 10px;border:2px solid var(--ink);background:var(--panel);color:var(--ink)}
+input:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+output{display:block;font-size:clamp(28px,4vw,40px);font-weight:700;line-height:1.1;margin:16px 0 4px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:9px 12px 9px 0;border-bottom:1px solid var(--line)}
+th{font-size:14px;color:var(--soft);font-weight:400}
+.n{text-align:right;font-variant-numeric:tabular-nums}
+td.n,.day{white-space:nowrap}
+summary{cursor:pointer;font-weight:700;padding:10px 0}
+code,pre{font:13px/1.5 ui-monospace,Menlo,monospace;overflow-wrap:anywhere;white-space:pre-wrap}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr);gap:0}.bar{grid-template-columns:minmax(0,1fr) 2.5em}
+.bar span{grid-column:1/-1;margin-bottom:-8px}section{padding:18px}}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:block;padding:10px 0;border-bottom:1px solid var(--line)}
+.stack td{display:block;border:0;padding:3px 0}.stack td::before{content:attr(data-l) ": ";color:var(--soft)}}
+</style></head><body>
+<div class="demo" role="note">Demo data. In sections marked (demo), a script made the clicks on public companies. No person did.</div><main>
+<h1>Nobody uses Lender Watch yet</h1>
+<p>Real runs: 0. The 7 runs on record come from building and testing it. The page below shows what we&#x27;ll measure from the first real user, on scripted demo data.</p>
+<section>
+<h2>What happens to each flag (demo)</h2>
+<p class="soft">A flag is one company in one quarter. Showing it again doesn't count twice.</p>
+<div class="bar"><span>Flags shown</span><div class="track"><div class="fill" style="width:100.0%"></div></div><b>4</b></div><div class="bar"><span>Looked at</span><div class="track"><div class="fill" style="width:75.0%"></div></div><b>3</b></div><div class="bar"><span>Given a verdict</span><div class="track"><div class="fill" style="width:50.0%"></div></div><b>2</b></div><div class="bar"><span>Changed a decision</span><div class="track"><div class="fill" style="width:25.0%"></div></div><b>1</b></div>
+<dl><div><dt>North star: flags with a verdict</dt><dd>2 of 4</dd></div>
+<div><dt>Real warnings</dt><dd>1 of 2 verdicts</dd></div>
+<div><dt>Names checked, repeats counted</dt><dd>30</dd></div></dl>
+</section>
+<div class="two">
+<section>
+<h2>What it could be worth (demo)</h2>
+<p>Flags with a verdict × minutes per manual check ÷ 60.</p>
+<label for="minutes">Minutes to check one company by hand</label>
+<input id="minutes" type="number" min="1" step="1" inputmode="decimal" data-flags="2" value="15">
+<output id="hours" for="minutes">0.5 hours</output>
+<p><b>Assumption, unobserved.</b> 15 minutes: 10 minutes to find the company&#x27;s loans, plus 5 to check the matches. An estimate. Nobody has timed it. Type your own number to change it.</p>
+<p class="soft">These are demo flags, so the result is not a saving. Time spent using the tool isn't taken off.</p>
+</section>
+<section>
+<h2>Quality and cost (builder runs)</h2>
+<p class="soft">Offline test: precision 1.000, recall 0.936 on 1,028 pairs. Claude made the labels, not a person. An AI judge settles unclear names only when someone turns it on.</p>
+<div class="scroll"><table><thead><tr><th>Run</th><th class="n">Names a person must settle</th><th class="n">AI cost per 100 names</th></tr></thead><tbody><tr><td class="day">2026-11-07</td><td class="n">50%</td><td class="n">no AI used</td></tr><tr><td class="day">2026-11-07</td><td class="n">50%</td><td class="n">no AI used</td></tr><tr><td class="day">2026-11-07</td><td class="n">50%</td><td class="n">no AI used</td></tr><tr><td class="day">2026-11-07</td><td class="n">33%</td><td class="n">$1.82</td></tr><tr><td class="day">2026-11-08</td><td class="n">50%</td><td class="n">no AI used</td></tr><tr><td class="day">2026-11-08</td><td class="n">50%</td><td class="n">no AI used</td></tr><tr><td class="day">2026-11-08</td><td class="n">50%</td><td class="n">no AI used</td></tr></tbody></table></div>
+</section>
+</div>
+<section>
+<h2>One metric that moves first, one that proves it</h2>
+<table class="stack"><thead><tr><th>Layer</th><th>Question</th><th>Leading metric (moves first)</th><th>Lagging metric (proves it)</th><th>Must not get worse</th></tr></thead><tbody><tr><td data-l="Layer">Adoption</td><td data-l="Question">Do people use it?</td><td data-l="Leading metric (moves first)">Lists checked per week</td><td data-l="Lagging metric (proves it)">Flags with a person&#x27;s verdict, share of flags shown (<b>north star</b>)</td><td data-l="Must not get worse">Demo or test runs counted as use: 0</td></tr><tr><td data-l="Layer">Quality</td><td data-l="Question">Is it right?</td><td data-l="Leading metric (moves first)">Names a person must settle, share</td><td data-l="Lagging metric (proves it)">Confirmed flags, share of verdicts</td><td data-l="Must not get worse">Precision at least 0.97, recall at least 0.90 (make evals)</td></tr><tr><td data-l="Layer">Cost</td><td data-l="Question">What does it cost?</td><td data-l="Leading metric (moves first)">AI judge dollars per 100 names</td><td data-l="Lagging metric (proves it)">AI judge dollars per flag with a verdict</td><td data-l="Must not get worse">No call to the judge unless someone turns it on</td></tr><tr><td data-l="Layer">Impact</td><td data-l="Question">Was it worth it?</td><td data-l="Leading metric (moves first)">Hours saved, by the formula</td><td data-l="Lagging metric (proves it)">Flags that changed a decision, share of verdicts</td><td data-l="Must not get worse">No hours shown without the assumption beside them</td></tr></tbody></table>
+</section>
+<section><details><summary>How each number is counted</summary>
+<table class="stack"><thead><tr><th>Number</th><th>Meaning</th><th>Query</th></tr></thead><tbody><tr><td data-l="Number"><code>runs</code></td><td data-l="Meaning">Lists or companies checked, one per request</td><td data-l="Query"><code>SELECT count(*) FROM runs WHERE grp = :grp AND names_in &gt; 0</code></td></tr><tr><td data-l="Number"><code>sessions</code></td><td data-l="Meaning">Separate sittings. Not people: there is no login</td><td data-l="Query"><code>SELECT count(DISTINCT session_id) FROM runs WHERE grp = :grp AND names_in &gt; 0</code></td></tr><tr><td data-l="Number"><code>names</code></td><td data-l="Meaning">Names checked, repeats counted</td><td data-l="Query"><code>SELECT coalesce(sum(names_in), 0) FROM runs WHERE grp = :grp</code></td></tr><tr><td data-l="Number"><code>needing_review</code></td><td data-l="Meaning">Names the tool could not settle alone, repeats counted</td><td data-l="Query"><code>SELECT coalesce(sum(names_needing_review), 0) FROM runs WHERE grp = :grp</code></td></tr><tr><td data-l="Number"><code>flags_shown</code></td><td data-l="Meaning">Flags a person was shown, each counted once</td><td data-l="Query"><code>SELECT count(*) FROM flags WHERE grp = :grp</code></td></tr><tr><td data-l="Number"><code>flags_looked_at</code></td><td data-l="Meaning">Of those, opened or given a verdict</td><td data-l="Query"><code>SELECT count(*) FROM flags WHERE grp = :grp AND looked_at</code></td></tr><tr><td data-l="Number"><code>flags_with_verdict</code></td><td data-l="Meaning">Of those, a person said real warning or not a concern</td><td data-l="Query"><code>SELECT count(*) FROM flags WHERE grp = :grp AND verdict IS NOT NULL</code></td></tr><tr><td data-l="Number"><code>confirmed</code></td><td data-l="Meaning">Latest verdict is a real warning</td><td data-l="Query"><code>SELECT count(*) FROM flags WHERE grp = :grp AND verdict = &#x27;confirmed&#x27;</code></td></tr><tr><td data-l="Number"><code>dismissed</code></td><td data-l="Meaning">Latest verdict is not a concern</td><td data-l="Query"><code>SELECT count(*) FROM flags WHERE grp = :grp AND verdict = &#x27;dismissed&#x27;</code></td></tr><tr><td data-l="Number"><code>decisions_changed</code></td><td data-l="Meaning">The person said it changed what they plan to do</td><td data-l="Query"><code>SELECT count(*) FROM flags WHERE grp = :grp AND verdict IS NOT NULL AND decision = &#x27;decision_changed&#x27;</code></td></tr><tr><td data-l="Number"><code>matches_answered</code></td><td data-l="Meaning">Possible matches a person answered, each counted once</td><td data-l="Query"><code>SELECT count(DISTINCT output_id) FROM events WHERE grp = :grp AND event IN (&#x27;match_same&#x27;, &#x27;match_different&#x27;)</code></td></tr><tr><td data-l="Number"><code>judge_calls</code></td><td data-l="Meaning">Live calls to the AI judge for name matches</td><td data-l="Query"><code>SELECT coalesce(sum(judge_calls), 0) FROM runs WHERE grp = :grp</code></td></tr><tr><td data-l="Number"><code>judge_cost</code></td><td data-l="Meaning">What those calls cost in dollars. Empty when any call had no known price</td><td data-l="Query"><code>SELECT CASE WHEN count(*) = count(judge_cost_usd) THEN coalesce(sum(judge_cost_usd), 0) END FROM runs WHERE grp = :grp</code></td></tr><tr><td data-l="Number"><code>names_with_judge</code></td><td data-l="Meaning">Names in runs where the AI judge answered at least once. A run with the judge on and no answer is left out: its $0 would make the judge look cheaper</td><td data-l="Query"><code>SELECT coalesce(sum(names_in), 0) FROM runs WHERE grp = :grp AND judge_calls &gt; 0</code></td></tr></tbody></table>
+<pre>CREATE VIEW flags AS
+SELECT grp, output_id,
+       max(event IN (&#x27;opened&#x27;, &#x27;confirmed&#x27;, &#x27;dismissed&#x27;)) AS looked_at,
+       (SELECT event FROM events v WHERE v.grp = e.grp AND v.output_id = e.output_id
+         AND event IN (&#x27;confirmed&#x27;, &#x27;dismissed&#x27;) ORDER BY seq DESC LIMIT 1) AS verdict,
+       (SELECT event FROM events v WHERE v.grp = e.grp AND v.output_id = e.output_id
+         AND event IN (&#x27;decision_changed&#x27;, &#x27;decision_unchanged&#x27;) ORDER BY seq DESC LIMIT 1) AS decision
+FROM events e GROUP BY grp, output_id HAVING max(event = &#x27;shown&#x27;)</pre></details></section>
+<p class="soft" style="margin-top:20px">Made by <code>make impact</code> on 2026-12-04. Counts and dates only, no company names.</p>
+</main><script>
+{
+  const box = document.getElementById("minutes"), out = document.getElementById("hours"), n = Number(box.dataset.flags);
+  const show = () => { const m = Number(box.value);
+    out.textContent = box.value !== "" && m > 0 ? (n * m / 60).toFixed(1) + " hours" : "Not calculated"; };
+  box.addEventListener("input", show); show();
+}
+</script></body></html>

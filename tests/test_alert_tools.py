@@ -187,3 +187,53 @@ def test_mark_alert_refuses_unknown_alerts_and_verdicts(engine, tmp_path):
         tools["mark_alert"]("0000000000", "early_warning")
     with pytest.raises(ValueError, match="verdict must be one of"):
         tools["mark_alert"]("0000000000", "looks bad")
+
+
+def test_what_changed_leads_with_a_table_worst_first_with_links(
+    engine, tmp_path, monkeypatch
+):
+    monkeypatch.setenv(alert_judge.ON, "1")
+    client, _ = _fake_client("early_warning")
+    out = _tools(engine, tmp_path, client, owner="table-test")["what_changed"](
+        _fund("demo-fund-iii"), "demo-fund-iii"
+    )
+    assert next(iter(out)) == "table"  # the first thing Claude reads
+    rows = [
+        ln
+        for ln in out["table"].splitlines()
+        if ln.startswith("| ") and ln[2].isdigit()
+    ]
+    assert len(rows) == len(out["changed_at_company"]) + len(out["changed_by_engine"])
+    for row, item in zip(rows, out["changed_at_company"], strict=False):
+        assert item["company"] in row and f"({item['filing_url']})" in row
+    anaplan = next(r for r in rows if "Anaplan" in r)
+    assert "| 6 |" in anaplan and "early warning" in anaplan
+    knowbe4 = next(r for r in rows if "KnowBe4" in r)
+    assert (
+        "Claude suggests early warning" in knowbe4 and "needs your verdict" in knowbe4
+    )
+
+
+def test_mark_alert_leads_with_a_one_row_table(engine, tmp_path, monkeypatch):
+    monkeypatch.setenv(alert_judge.ON, "1")
+    client, _ = _fake_client("early_warning")
+    tools = _tools(engine, tmp_path, client, owner="table-test")
+    out = tools["what_changed"](_fund("demo-fund-iii"), "demo-fund-iii")
+    anaplan = next(c for c in out["changed_at_company"] if c["company"] == "Anaplan")
+    saved = tools["mark_alert"](anaplan["alert_id"], "not stressed")
+    assert next(iter(saved)) == "table"
+    assert (
+        f"| {anaplan['alert_id']} | not stressed | person | early warning | disagrees |"
+        in saved["table"]
+    )
+
+
+def test_table_escapes_pipes_and_says_when_nothing_changed():
+    empty = {
+        "from_quarter": "a",
+        "to_quarter": "b",
+        "changed_at_company": [],
+        "changed_by_engine": [],
+    }
+    assert "Nothing changed." in alert_tools.table(empty, {})
+    assert alert_tools._cell("A | B\nC") == "A / B C"

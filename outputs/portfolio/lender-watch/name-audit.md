@@ -17,7 +17,7 @@ Searched: code, docs, README, `PRD_1.md`, `CLAUDE_1.md`, `KICKOFF_PROMPTS.md`, f
 
 ## Update 2026-11-08: workbook story
 
-**Application targets:** the page, LinkedIn entry, goals, state and video text were searched for the organisations Alexandre is applying to. None appears. The source document's title names one, so its title and wording aren't copied.
+**Private names:** the page, LinkedIn entry, goals, state and video text were searched for private organisation names. None appears. The source document's title and wording aren't copied.
 
 | Where | Current | Proposed | Why |
 |---|---|---|---|

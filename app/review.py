@@ -19,7 +19,7 @@ import streamlit as st
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from app.lab_tab import show_lab
-from erm import telemetry
+from erm import actions, telemetry
 from erm.api import (
     FLAG_LABELS,
     FLAG_RULE,
@@ -31,6 +31,7 @@ from erm.api import (
     summary_row,
     write_workbook,
 )
+from erm.store import LOCAL
 
 st.set_page_config(page_title="Lender Watch", layout="wide")
 PUBLIC_HOLDINGS, PUBLIC_DECISIONS = (
@@ -46,6 +47,10 @@ CASE_STUDY = "https://alexandrecela10.github.io/projects/lender-watch/"
 PICK_NONE = "None"
 ALL_FIRMS = "All 6 firms (a few minutes)"
 MAX_TYPED = 20
+VERDICT_WORDS = {
+    actions.CONFIRMED: "real warning",
+    actions.DISMISSED: "not a concern",
+}
 LEVEL_ORDER = {"flagged": 0, "worth_a_look": 1, "none": 2}
 
 
@@ -98,6 +103,11 @@ def run(
             telemetry.count_result(facts)
             out.append(facts | {"row": r, "name": str(r[name_col]), "ctx": ctx})
             bar.progress((i + 1) / len(records), f"Checked {i + 1} of {len(records)}")
+        actions.flags_shown(
+            engine.store,
+            LOCAL,
+            [(r["name"], r["as_of"], r["flags"]["level"]) for r in out if r["facts"]],
+        )
     bar.empty()
     return out
 
@@ -111,7 +121,58 @@ def answer(
         for r in results:
             if r["name"] == name:
                 r.update(engine.gather_facts(name, r["ctx"]))
+                if r[
+                    "facts"
+                ]:  # the answer can bring up a flag that wasn't there before
+                    actions.flags_shown(
+                        engine.store, LOCAL, [(name, r["as_of"], r["flags"]["level"])]
+                    )
     st.rerun()  # outside the run: Streamlit's rerun is an exception, not an error
+
+
+def act(engine: Engine, results: list[dict], name: str, event: str) -> None:
+    """Count what the person did with one company's flag. Counts only: it changes no number and no match."""
+    # Streamlit runs a click's callback before the script below, so the session id must be set here too.
+    telemetry.set_session(st.session_state["erm_session_id"])
+    r = next(r for r in results if r["name"] == name)
+    if r["facts"] and r["flags"]["level"] != "none":
+        actions.on_flag(engine.store, LOCAL, name, r["as_of"], event, source="app")
+        if event != actions.OPENED:
+            said = st.session_state.setdefault("flag_answers", {})
+            said.setdefault((name, r["as_of"]), []).append(event)
+
+
+def ask_about_flag(engine: Engine, results: list[dict], chosen: dict) -> None:
+    """One question per flag, then whether it changed anything. Shown only when the company has a flag."""
+    if chosen["flags"]["level"] == "none":
+        return
+    name = chosen["name"]
+    said = st.session_state.get("flag_answers", {}).get((name, chosen["as_of"]), [])
+
+    def button(column, label: str, event: str) -> None:
+        column.button(
+            label,
+            key=f"flag-{event}-{name}",
+            on_click=act,
+            args=(engine, results, name, event),
+        )
+
+    verdict = next((e for e in reversed(said) if e in VERDICT_WORDS), None)
+    if verdict is None:
+        st.markdown(f"**Is the flag on {name} a real warning?**")
+        a, b, _ = st.columns([1, 1, 4])
+        button(a, "Real warning", actions.CONFIRMED)
+        button(b, "Not a concern", actions.DISMISSED)
+    elif not {actions.DECISION_CHANGED, actions.DECISION_UNCHANGED} & set(said):
+        st.markdown(
+            f"You said: {VERDICT_WORDS[verdict]}. **Did it change what you plan to do?**"
+        )
+        a, b, _ = st.columns([1, 1, 4])
+        button(a, "Yes, it did", actions.DECISION_CHANGED)
+        button(b, "No change", actions.DECISION_UNCHANGED)
+    else:
+        st.write(f"You said: {VERDICT_WORDS[verdict]}. Thank you.")
+    st.caption("We count your answer, without your name or the company's.")
 
 
 def sample_choice() -> pd.DataFrame:
@@ -169,6 +230,10 @@ def show_proof(engine: Engine, results: list[dict], ranked: list[dict]) -> None:
     pick = st.selectbox(
         "Pick a company to see each lender's value and the filing behind it",
         [r["name"] for r in ranked],
+        key="proof_pick",
+        on_change=lambda: act(
+            engine, results, st.session_state["proof_pick"], actions.OPENED
+        ),
     )
     chosen = next(r for r in ranked if r["name"] == pick)
     st.markdown(f"**{chosen['flags']['summary']}**")
@@ -205,6 +270,7 @@ def show_proof(engine: Engine, results: list[dict], ranked: list[dict]) -> None:
             "Filing": st.column_config.LinkColumn("Filing", display_text="Open")
         },
     )
+    ask_about_flag(engine, results, chosen)
     if chosen["excluded"]:
         st.caption(
             f"We left out {sum(chosen['excluded'].values())} other rows because their amounts can't be used. [See the filing]({chosen['excluded_filing']})."

@@ -1,7 +1,13 @@
 """Checks that hold across the whole test run."""
 
 import hashlib
+import os
+import tempfile
 from pathlib import Path
+
+# Tests run the real entry points, so their run records carry real tags ("mcp", "desk"). Send them to a temp file:
+# on 2026-12-04 one `make test` added 245 rows to data/metrics.sqlite that read like use.
+os.environ["ERM_METRICS_PATH"] = str(Path(tempfile.mkdtemp()) / "metrics.sqlite")
 
 SEED = Path(__file__).resolve().parents[1] / "data/public/decisions.sqlite"
 _seed_hash: dict[str, str] = {}

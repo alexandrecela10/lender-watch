@@ -5,7 +5,7 @@ changed since last quarter. Lender Watch routes each alert under the review poli
 call inside Lender Watch) settles the small position.
 Turn 2: a scripted analyst gives a verdict on one alert. Claude records it with mark_alert.
 
-Record (Claude Agent SDK; about $0.50 to $1.50 with the judge on):
+Record (Claude Agent SDK; about $0.05 for Claude plus a few cents of judge calls):
     uv run --with claude-agent-sdk python -m tracker.record_loop --env-file /path/to/.env --data /path/to/data
 Replay the saved run, no network, no key:
     uv run python -m tracker.record_loop --replay
