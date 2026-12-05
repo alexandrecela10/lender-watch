@@ -37,7 +37,7 @@ _LAYER = set(
 # Category words some filers print before the borrower ("Secured Debt Wine.com"). Stripped from the left only.
 _LEFT = _STOP_LEFT | set(
     "unaffiliated business prtfl comp other total by durables consumable luxury electrical specialized north america "
-    "unsecured foreign usd eur gbp cad automobile".split()
+    "unsecured foreign usd eur gbp cad automobile industries sdct brdy utilitie infrastructure".split()
 )
 _NOT_A_COMPANY = re.compile(
     r"loan obligation|\bclo\b|investments? non|non controlled|money market|treasury",

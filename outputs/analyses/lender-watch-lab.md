@@ -16,37 +16,37 @@
 
 **Event:** lenders' size-weighted value falls 5 points of par or more next quarter and ends below 95% of par. Only lenders present in both quarters count, so a new lender can't fake a fall.
 
-**Data:** SEC BDC data sets, 16 quarter ends from September 2022 to June 2026. 94,391 company-quarters; 78,025 have a next quarter; 2,991 of those fell (3.8%).
+**Data:** SEC BDC data sets, 16 quarter ends from September 2022 to June 2026. 94,108 company-quarters; 77,854 have a next quarter; 2,980 of those fell (3.8%).
 
-**Test:** walk forward. Each test quarter is scored by models trained only on earlier quarters. Inputs were picked on 4 validation quarters (Dec 2023 to Sep 2024). Then the 6 test quarters (Dec 2024 to Mar 2026) were scored once. 37,926 test rows, 1,571 falls, base rate 4.1%.
+**Test:** walk forward. Each test quarter is scored by models trained only on earlier quarters. Inputs were picked on 4 validation quarters (Dec 2023 to Sep 2024). Then the 6 test quarters (Dec 2024 to Mar 2026) were scored once. 37,851 test rows, 1,561 falls, base rate 4.1%.
 
 | Method | Average precision | Ranks a fall above a steady one | Top 5% that fell |
 |---|---|---|---|
 | Plain rule: lowest value first | 0.236 | 85% | 33% |
 | Plain rule: biggest gap between lenders first | 0.073 | 53% | 14% |
-| Logistic regression | 0.219 | 81% | 31% |
-| **Gradient boosting** | **0.290** | **87%** | **34%** |
+| Logistic regression | 0.218 | 81% | 31% |
+| **Gradient boosting** | **0.288** | **87%** | **34%** |
 
-- **Gain over the plain rule:** +0.037 to +0.071 average precision (95% range, resampling companies). Boosting wins in all 6 test quarters.
+- **Gain over the plain rule:** +0.037 to +0.069 average precision (95% range, resampling companies). Boosting wins in all 6 test quarters.
 - **Where the gain sits:** at the very top. 44% of the model's top 2% fell, against 32% for the rule. At 5% to 30% of names the two are within 3 points.
 
 | Names you read | Rule: share that fell | Model: share that fell | Rule: falls caught | Model: falls caught |
 |---|---|---|---|---|
 | 2% | 32% | 44% | 16% | 22% |
-| 5% | 33% | 35% | 40% | 43% |
-| 10% | 25% | 26% | 61% | 63% |
-| 30% | 12% | 12% | 85% | 87% |
+| 5% | 33% | 34% | 40% | 43% |
+| 10% | 25% | 25% | 61% | 62% |
+| 30% | 12% | 12% | 85% | 88% |
 
 - **Odds:** close to right. In the tenth with the highest chance, the model said 25% and 25% fell. In the lower tenths it says about 1% and about 1% fall.
-- **What it uses:** value now (by far), change last quarter, the lowest lender's value. The gap between lenders, debt size and lien add nothing.
+- **What it uses:** value now (by far), the lowest lender's value, change last quarter. The gap between lenders, debt size and lien add nothing.
 
 **Leakage checks**
 
 | Check | Result |
 |---|---|
 | Train only on earlier quarters | Built into the test; a unit test fails if any training row is from the test quarter or later |
-| Pick inputs before scoring the test | Picked on 2024 quarters; trend inputs won 0.254 to 0.252 |
-| Shuffle quarters instead | 0.271 against 0.290 forward. Shuffling didn't flatter the model here |
+| Pick inputs before scoring the test | Picked on 2024 quarters; trend inputs won 0.257 to 0.249 |
+| Shuffle quarters instead | 0.294 against 0.288 forward. About the same: mixing quarters leaks little here |
 | Prior-period comparison rows | Dropped. Each filing repeats last year-end; only its own schedule counts |
 
 **Label change, disclosed.** The first label was "falls 5 points or more" with no floor. Under it, boosting tied the rule (0.228 against 0.230). Reading the model's watchlist showed loans valued at 108% and 114% of par near the top. A fall from 108 to 101 is repricing, not stress. So the label gained "ends below 95% of par". The change came from reading names, not from test scores, but it was made after the test was first run. Treat the gain as one honest iteration, not a pre-registered result.
@@ -96,7 +96,7 @@ The first run showed 3 misses per field. All 3 were the test's fault: it matched
 - Lenders' values are their own estimates, not market prices.
 - A company that repays or is written off leaves the data and has no label. Both outcomes are missed.
 - Non-accrual is tagged on 8 rows in a recent month, so it can't be a label.
-- The company key is a simple rule on lenders' text. Some companies split or merge; the error rate is unobserved.
+- The company key is a simple rule on lenders' text. On the matching answer key it splits 2 of 32 companies (both borrow under another name) and merges 1 of 450 other-company loans. Before its word lists were tuned on those same errors it split 6. Rebuilding with the tuned key moved the model from 0.290 to 0.288.
 - No LP has used this. That a 5-point fall matters to them is inferred.
 
 ## Reproduce

@@ -158,7 +158,7 @@
   <dl class="glance">
     <div><dt>For</dt><dd>Investors in private equity funds</dd></div>
     <div><dt>Users</dt><dd>You, the analyst, who decides which companies to raise with the fund manager</dd></div>
-    <div><dt>Data</dt><dd>US regulator (SEC) lender filings, 16 quarters from September 2022 to June 2026: 94,391 company-quarters</dd></div>
+    <div><dt>Data</dt><dd>US regulator (SEC) lender filings, 16 quarters from September 2022 to June 2026: 94,108 company-quarters</dd></div>
     <div><dt>Built with</dt><dd>Python, scikit-learn, MLflow, Claude API, Streamlit</dd></div>
   </dl>
   <div class="craft"><span class="lbl">Techniques</span><span class="pill ds"><b>Data science</b>Predicts next quarter's markdowns</span><span class="pill ds"><b>Data science</b>Tests only on later quarters</span><span class="pill ds"><b>Data science</b>Checks the odds match outcomes</span><span class="pill de"><b>Data eng</b>Builds four years of history from SEC files</span><span class="pill de"><b>Data eng</b>Links one borrower across lenders</span><span class="pill ai"><b>AI</b>Reads loan values from filings</span></div>
@@ -197,7 +197,7 @@
   <h2 class="read">One job, one bet, one number each.</h2>
   <div class="scroll"><table>
     <tr><th>Your job</th><th>Our bet</th><th>Target, then result</th><th>What changes for you</th></tr>
-    <tr><td>When I review my funds, I want to know which companies lenders will mark down next, so I can ask before the fund reports.</td><td>If a model reads value, recent change and the lowest lender's view, it ranks better than "lowest value first", because falls continue.</td><td>Beat the plain rule, with a 95% range above zero. <b class="res">0.290 against 0.236 average precision, range +0.037 to +0.071</b></td><td>More real markdowns at the top of your list: 22% of all falls in your top 2%, against 16%.</td></tr>
+    <tr><td>When I review my funds, I want to know which companies lenders will mark down next, so I can ask before the fund reports.</td><td>If a model reads value, recent change and the lowest lender's view, it ranks better than "lowest value first", because falls continue.</td><td>Beat the plain rule, with a 95% range above zero. <b class="res">0.288 against 0.236 average precision, range +0.037 to +0.069</b></td><td>More real markdowns at the top of your list: 22% of all falls in your top 2%, against 16%.</td></tr>
     <tr><td>Same job.</td><td>If lenders disagree on a loan, a markdown follows, because one of them knows something.</td><td>Beat random. <b class="res">Barely: 14% of the top 5% fell, against 4% for all. "Lowest value" gets 33%</b></td><td>Dropped. It adds nothing once value is known.</td></tr>
     <tr><td>When an agent reads a filing for me, I want every number right, so I never raise a false alarm.</td><td>If code checks each number Claude returns is printed in the row, wrong numbers never reach you, because a misread can't pass.</td><td>No wrong number shown. <b class="res">130 of 132 values passed, all right. 0 wrong passed</b></td><td>Agent reading becomes safe to use where no tags exist.</td></tr>
     <tr><td>When the tool links a company to a loan, I want it right, so I question the right company.</td><td>If a learned model weighs name and sector, it beats rules plus an AI judge, because it learns from labels.</td><td>Beat 100% precision. <b class="res">92.9%. Rules plus judge stay</b></td><td>No change. A person still needs to check the labels.</td></tr>
@@ -232,7 +232,7 @@
     <li><strong>The event:</strong> a markdown of 5 points that ends below 95% of par. The 95% floor was added after the first run, on reading the list, not on scores. Under the first definition the model tied the plain rule.</li>
     <li><strong>Missing outcomes:</strong> a company that repays or is written off leaves the data, so both are missed. Non-accrual (stopped paying interest) is almost never tagged.</li>
     <li><strong>Values:</strong> lenders' own estimates, not market prices.</li>
-    <li><strong>Company names:</strong> grouped by a simple rule on lenders' text. Some companies split or merge; how many is unobserved.</li>
+    <li><strong>Company names:</strong> grouped by a simple rule on lenders' text. On a checked sample it splits 2 of 32 companies, both borrowing under another name, and merges 1 loan in 450. The rule was tuned on that same sample.</li>
     <li><strong>Matching labels:</strong> all written by Claude. A sheet of 313 pairs waits for a person.</li>
     <li><strong>Legal:</strong> not investment advice.</li>
   </ul>
@@ -271,7 +271,7 @@
       <li><strong>The idea we started with failed.</strong> We expected lenders disagreeing on a loan to predict a markdown. On its own it barely beats random. Supports dropping hypothesis 2.</li>
       <li><strong>The label mattered more than the model.</strong> With "falls 5 points", the model tied the plain rule. Loans at 108% of par ranked high: a fall to 101 is repricing, not stress. Adding "ends below 95% of par" made the gain clear.</li>
       <li><strong>Every first error was ours.</strong> Claude's 3 "misses" per field came from the test picking the wrong row ("492" inside "22,492"). Fixed, Claude read 44 of 44.</li>
-      <li><strong>Leakage showed up where expected, and not where expected.</strong> Splitting matches by pair inflated the score. Shuffling quarters did not inflate the prediction score here.</li>
+      <li><strong>Leakage showed up where expected, and barely where we feared it.</strong> Splitting matches by pair inflated the score from 0.88 to 0.94. Shuffling quarters moved the prediction score only from 0.288 to 0.294.</li>
       <li><strong>A learned matcher lost to rules plus an AI judge.</strong> Name shape can't tell two businesses apart. Knowing what each does can.</li>
     </ul>
   </div></details>
@@ -296,10 +296,10 @@
     <div class="scroll"><table>
       <tr><th>Trap</th><th>What we did</th><th>Result</th></tr>
       <tr><td>Training on the future</td><td>Each quarter scored by models trained on earlier quarters only. A unit test fails otherwise</td><td>Holds</td></tr>
-      <tr><td>Choosing on the test</td><td>Inputs picked on 4 quarters of 2024, before the test quarters were scored</td><td>Trend inputs won, 0.254 to 0.252</td></tr>
-      <tr><td>Shuffling time</td><td>Scored a shuffled split for contrast</td><td>0.271, below the honest 0.290</td></tr>
+      <tr><td>Choosing on the test</td><td>Inputs picked on 4 quarters of 2024, before the test quarters were scored</td><td>Trend inputs won, 0.257 to 0.249</td></tr>
+      <tr><td>Shuffling time</td><td>Scored a shuffled split for contrast</td><td>0.294, about the same as the honest 0.288</td></tr>
       <tr><td>Same company in train and test (matching)</td><td>Folds split by company</td><td>0.877, against 0.939 split by pair</td></tr>
-      <tr><td>Luck</td><td>95% range by resampling companies</td><td>Gain +0.037 to +0.071</td></tr>
+      <tr><td>Luck</td><td>95% range by resampling companies</td><td>Gain +0.037 to +0.069</td></tr>
       <tr><td>Odds that don't mean what they say</td><td>Calibration by tenths</td><td>Top tenth: 25% predicted, 25% happened</td></tr>
     </table></div>
   </div></details>
@@ -315,7 +315,7 @@
   <details><summary>Trade-offs <small>what was chosen, over what, and the cost</small></summary>
     <div class="scroll"><table>
       <tr><th>Chose</th><th>Over</th><th>Gain</th><th>Cost</th></tr>
-      <tr><td>Gradient boosting</td><td>Logistic regression</td><td>0.290 against 0.219</td><td>Harder to explain one score</td></tr>
+      <tr><td>Gradient boosting</td><td>Logistic regression</td><td>0.288 against 0.218</td><td>Harder to explain one score</td></tr>
       <tr><td>Simple name key for grouping</td><td>Full matching on 94,000 rows</td><td>Runs in a minute</td><td>Some borrowers split or merged</td></tr>
       <tr><td>Fall in value as the event</td><td>Non-accrual</td><td>Available every quarter</td><td>Misses stopped interest without a markdown</td></tr>
       <tr><td>Local runs</td><td>Databricks</td><td>No account, one minute end to end</td><td>No cluster experience shown</td></tr>
@@ -388,8 +388,8 @@ Systems: SEC BDC data sets, EDGAR filings, <code>erm/</code> (read only), <code>
 <h2>1. Early warning</h2>
 <p><strong>Question:</strong> from this quarter's filings, which companies will lenders mark down next quarter?</p>
 <p><strong>Event:</strong> lenders' size-weighted value falls 5 points of par or more next quarter and ends below 95% of par. Only lenders present in both quarters count, so a new lender can't fake a fall.</p>
-<p><strong>Data:</strong> SEC BDC data sets, 16 quarter ends from September 2022 to June 2026. 94,391 company-quarters; 78,025 have a next quarter; 2,991 of those fell (3.8%).</p>
-<p><strong>Test:</strong> walk forward. Each test quarter is scored by models trained only on earlier quarters. Inputs were picked on 4 validation quarters (Dec 2023 to Sep 2024). Then the 6 test quarters (Dec 2024 to Mar 2026) were scored once. 37,926 test rows, 1,571 falls, base rate 4.1%.</p>
+<p><strong>Data:</strong> SEC BDC data sets, 16 quarter ends from September 2022 to June 2026. 94,108 company-quarters; 77,854 have a next quarter; 2,980 of those fell (3.8%).</p>
+<p><strong>Test:</strong> walk forward. Each test quarter is scored by models trained only on earlier quarters. Inputs were picked on 4 validation quarters (Dec 2023 to Sep 2024). Then the 6 test quarters (Dec 2024 to Mar 2026) were scored once. 37,851 test rows, 1,561 falls, base rate 4.1%.</p>
 <table>
 <thead>
 <tr>
@@ -414,20 +414,20 @@ Systems: SEC BDC data sets, EDGAR filings, <code>erm/</code> (read only), <code>
 </tr>
 <tr>
 <td>Logistic regression</td>
-<td>0.219</td>
+<td>0.218</td>
 <td>81%</td>
 <td>31%</td>
 </tr>
 <tr>
 <td><strong>Gradient boosting</strong></td>
-<td><strong>0.290</strong></td>
+<td><strong>0.288</strong></td>
 <td><strong>87%</strong></td>
 <td><strong>34%</strong></td>
 </tr>
 </tbody>
 </table>
 <ul>
-<li><strong>Gain over the plain rule:</strong> +0.037 to +0.071 average precision (95% range, resampling companies). Boosting wins in all 6 test quarters.</li>
+<li><strong>Gain over the plain rule:</strong> +0.037 to +0.069 average precision (95% range, resampling companies). Boosting wins in all 6 test quarters.</li>
 <li><strong>Where the gain sits:</strong> at the very top. 44% of the model's top 2% fell, against 32% for the rule. At 5% to 30% of names the two are within 3 points.</li>
 </ul>
 <table>
@@ -451,29 +451,29 @@ Systems: SEC BDC data sets, EDGAR filings, <code>erm/</code> (read only), <code>
 <tr>
 <td>5%</td>
 <td>33%</td>
-<td>35%</td>
+<td>34%</td>
 <td>40%</td>
 <td>43%</td>
 </tr>
 <tr>
 <td>10%</td>
 <td>25%</td>
-<td>26%</td>
+<td>25%</td>
 <td>61%</td>
-<td>63%</td>
+<td>62%</td>
 </tr>
 <tr>
 <td>30%</td>
 <td>12%</td>
 <td>12%</td>
 <td>85%</td>
-<td>87%</td>
+<td>88%</td>
 </tr>
 </tbody>
 </table>
 <ul>
 <li><strong>Odds:</strong> close to right. In the tenth with the highest chance, the model said 25% and 25% fell. In the lower tenths it says about 1% and about 1% fall.</li>
-<li><strong>What it uses:</strong> value now (by far), change last quarter, the lowest lender's value. The gap between lenders, debt size and lien add nothing.</li>
+<li><strong>What it uses:</strong> value now (by far), the lowest lender's value, change last quarter. The gap between lenders, debt size and lien add nothing.</li>
 </ul>
 <p><strong>Leakage checks</strong></p>
 <table>
@@ -490,11 +490,11 @@ Systems: SEC BDC data sets, EDGAR filings, <code>erm/</code> (read only), <code>
 </tr>
 <tr>
 <td>Pick inputs before scoring the test</td>
-<td>Picked on 2024 quarters; trend inputs won 0.254 to 0.252</td>
+<td>Picked on 2024 quarters; trend inputs won 0.257 to 0.249</td>
 </tr>
 <tr>
 <td>Shuffle quarters instead</td>
-<td>0.271 against 0.290 forward. Shuffling didn't flatter the model here</td>
+<td>0.294 against 0.288 forward. About the same: mixing quarters leaks little here</td>
 </tr>
 <tr>
 <td>Prior-period comparison rows</td>
@@ -613,7 +613,7 @@ Systems: SEC BDC data sets, EDGAR filings, <code>erm/</code> (read only), <code>
 <li>Lenders' values are their own estimates, not market prices.</li>
 <li>A company that repays or is written off leaves the data and has no label. Both outcomes are missed.</li>
 <li>Non-accrual is tagged on 8 rows in a recent month, so it can't be a label.</li>
-<li>The company key is a simple rule on lenders' text. Some companies split or merge; the error rate is unobserved.</li>
+<li>The company key is a simple rule on lenders' text. On the matching answer key it splits 2 of 32 companies (both borrow under another name) and merges 1 of 450 other-company loans. Before its word lists were tuned on those same errors it split 6. Rebuilding with the tuned key moved the model from 0.290 to 0.288.</li>
 <li>No LP has used this. That a 5-point fall matters to them is inferred.</li>
 </ul>
 <h2>Reproduce</h2>

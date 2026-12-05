@@ -161,3 +161,15 @@ def test_printed_check_blocks_numbers_not_in_the_row():
     assert is_printed(21_233_000, row)  # shown in thousands
     assert not is_printed(492_000, row)  # "492" sits inside "22,492"
     assert not is_printed(None, row)
+
+
+def test_company_key_strips_category_prefixes_seen_in_filings():
+    assert (
+        P.company_key("NCNA Brdy Sdct Lns Software Avalara Inc. Type Term loan")
+        == "avalara"
+    )
+    assert P.company_key("Industries Bullhorn, Inc. | First lien") == "bullhorn"
+    assert (
+        P.company_key("Infrastructure Jeppesen Holdings, LLC | First lien")
+        == "jeppesen"
+    )

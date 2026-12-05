@@ -146,14 +146,17 @@ def show_prediction(s: dict) -> None:
         s["random_split_avg_precision"],
         s["methods"]["boosting"]["avg_precision"],
     )
-    mixing = (
-        f"shuffling all quarters before splitting scores {shuffled:.2f}, against {forward:.2f} when testing only on "
-        "later quarters. The first is the number you'd report by mistake."
-        if shuffled > forward
-        else f"shuffling all quarters before splitting scores {shuffled:.2f}, against {forward:.2f} when testing only "
-        "on later quarters. Here it didn't flatter the model. We still test forward in time, because that's how the "
-        "model is used."
+    scores = (
+        f"shuffling all quarters before splitting scores {shuffled:.3f}, against {forward:.3f} when testing only on "
+        "later quarters."
     )
+    if abs(shuffled - forward) < 0.01:
+        verdict = "About the same: mixing quarters leaks little here. We still test forward, because that's how it's used."
+    elif shuffled > forward:
+        verdict = "The first is the number you'd report by mistake."
+    else:
+        verdict = "Here it didn't flatter the model. We still test forward, because that's how it's used."
+    mixing = f"{scores} {verdict}"
     st.markdown("**Three checks**")
     st.write(
         f"- **Mixing time:** {mixing}\n"
@@ -197,9 +200,16 @@ def show_prediction(s: dict) -> None:
                 ),
             },
         )
+        k = _load("company_key.json")
+        grouping = (
+            f"On a checked sample, that key splits {k['companies_split']} of {k['companies']} companies (each borrows "
+            f"under another name) and merges {k['other_company_loans_merged']} loan in {k['other_company_loans']}."
+            if k
+            else "A few companies may be split or merged."
+        )
         st.caption(
             "The chance is a model's estimate, not a fact from a filing. Values and changes come from the linked filings. "
-            "Names are lenders' own descriptions, grouped by a simple key, so a few companies may be split or merged."
+            f"Names are lenders' own descriptions, grouped by a simple key. {grouping}"
         )
 
 
