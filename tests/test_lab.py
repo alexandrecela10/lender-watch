@@ -173,3 +173,37 @@ def test_company_key_strips_category_prefixes_seen_in_filings():
         P.company_key("Infrastructure Jeppesen Holdings, LLC | First lien")
         == "jeppesen"
     )
+
+
+def full_lenders(rows):
+    lend = lenders(rows)
+    for c in ["spread", "has_pik", "first_lien", "cost_ratio", "months_left"]:
+        lend[c] = 0.0
+    return lend.assign(industry="x", filing_url="u", lender=lend.cik)
+
+
+def test_end_level_uses_only_lenders_in_both_quarters():
+    # Lender 1 falls 101 to 96 and stays above 95. Lender 2 at 50 leaves, so it must not drag the end level down.
+    lend = full_lenders(
+        [
+            ("acme", "2025-03-31", "1", 10, 101.0),
+            ("acme", "2025-03-31", "2", 90, 50.0),
+            ("acme", "2025-06-30", "1", 10, 96.0),
+        ]
+    )
+    p = P.build_panel(lend).set_index(["company", "period"])
+    assert p.loc[("acme", "2025-03-31"), "next_end"] == 96.0
+    assert p.loc[("acme", "2025-03-31"), "event"] == 0.0
+
+
+def test_missing_quarter_gives_no_label():
+    # With no June file, a March-to-September fall is six months, not one quarter.
+    lend = full_lenders(
+        [
+            ("acme", "2025-03-31", "1", 100, 90.0),
+            ("acme", "2025-09-30", "1", 100, 70.0),
+        ]
+    )
+    p = P.build_panel(lend).set_index(["company", "period"])
+    assert np.isnan(p.loc[("acme", "2025-03-31"), "event"])
+    assert np.isnan(p.loc[("acme", "2025-09-30"), "last_change"])

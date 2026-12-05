@@ -4,8 +4,8 @@ Run: uv run python -m lab.extract --rows 60 [--live]
 
 For each sampled loan, find its row in the filing's schedule (HTML), give Claude the table's header and that row,
 and ask for principal, cost and fair value in US dollars. The tagged values in SEC's data set are the answer key.
-A naive baseline reads the row's numbers by position. Without --live, only the baseline runs and nothing is sent.
-Writes lab/results/extraction.json (counts only, no company names).
+A naive baseline reads the row's numbers by position. Without --live, only the baseline runs, nothing is sent and nothing is saved.
+With --live, writes lab/results/extraction.json (counts only, no company names).
 """
 
 from __future__ import annotations
@@ -226,8 +226,9 @@ def run(loans: pd.DataFrame, n: int, live: bool) -> dict:
     if detail:  # rows hold company names: local only, under data/lab/
         Path("data/lab").mkdir(parents=True, exist_ok=True)
         pd.DataFrame(detail).to_csv("data/lab/extraction_rows.csv", index=False)
-    OUT.mkdir(parents=True, exist_ok=True)
-    (OUT / "extraction.json").write_text(json.dumps(summary, indent=1))
+    if live:  # a dry run must not overwrite the saved Claude results the app shows
+        OUT.mkdir(parents=True, exist_ok=True)
+        (OUT / "extraction.json").write_text(json.dumps(summary, indent=1))
     return summary
 
 

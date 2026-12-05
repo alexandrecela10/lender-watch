@@ -162,8 +162,8 @@ def matched_change(lend: pd.DataFrame, a: str, b: str) -> pd.DataFrame:
     y = lend[lend.period == b].set_index(["company", "cik"])
     both = x.join(y, suffixes=("_a", "_b"), how="inner").reset_index()
     both["chg"] = both.pct_par_b - both.pct_par_a
-    out = weighted(both, ["company"], ["chg"], "principal_a").rename(
-        columns={"chg": "change"}
+    out = weighted(both, ["company"], ["chg", "pct_par_b"], "principal_a").rename(
+        columns={"chg": "change", "pct_par_b": "end_mark"}
     )
     out["lenders_matched"] = both.groupby("company").size()
     return out
@@ -192,25 +192,34 @@ def company_quarter(cur: pd.DataFrame) -> pd.DataFrame:
     return comp
 
 
+def adjacent(a: str, b: str) -> bool:
+    """True when b is the calendar quarter right after a, so a missing file never makes a 6-month change look like 3."""
+    return (pd.Period(b, "Q") - pd.Period(a, "Q")).n == 1
+
+
 def build_panel(lend: pd.DataFrame) -> pd.DataFrame:
     periods = sorted(lend.period.unique())
     rows = []
     for i, t in enumerate(periods):
         comp = company_quarter(lend[lend.period == t])
         comp["period"] = t
+        prev = periods[i - 1] if i > 0 and adjacent(periods[i - 1], t) else None
         comp["last_change"] = (
-            matched_change(lend, periods[i - 1], t).change.reindex(comp.index)
-            if i > 0
-            else np.nan
+            matched_change(lend, prev, t).change.reindex(comp.index) if prev else np.nan
         )
-        nxt = matched_change(lend, t, periods[i + 1]) if i + 1 < len(periods) else None
+        has_next = i + 1 < len(periods) and adjacent(t, periods[i + 1])
+        nxt = matched_change(lend, t, periods[i + 1]) if has_next else None
         comp["next_change"] = (
             nxt.change.reindex(comp.index) if nxt is not None else np.nan
+        )
+        comp["next_end"] = (
+            nxt.end_mark.reindex(comp.index) if nxt is not None else np.nan
         )
         rows.append(comp.reset_index())
     p = pd.concat(rows, ignore_index=True)
     p["market_change"] = p.groupby("period").last_change.transform("median")
-    fell = (p.next_change <= -DROP_EVENT) & (p.pct_par + p.next_change < END_BELOW)
+    # Fall and end level both use only lenders present in both quarters.
+    fell = (p.next_change <= -DROP_EVENT) & (p.next_end < END_BELOW)
     p["event"] = fell.astype(float).where(p.next_change.notna())
     return p
 
