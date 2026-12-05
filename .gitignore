@@ -26,3 +26,6 @@ tool-choice-summary.md
 # Saved runs and email digests hold company names: local only
 data/runs/
 data/outbox/
+
+# Factory run records hold session ids and branch names: local only
+data/factory/

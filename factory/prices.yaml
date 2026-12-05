@@ -1,0 +1,47 @@
+# Anthropic API list prices, US dollars per million tokens.
+# Checked: 2026-12-05. Source: https://platform.claude.com/docs/en/about-claude/pricing
+# The ledger multiplies token counts by these prices. The result is an estimate at list price,
+# not a billed amount: a Claude subscription, a discount or a later price change is not reflected.
+# One price list is applied to every run, whatever its date. Re-check the source before trusting old runs.
+# A model that is not listed here makes the ledger fail. Add it from the source page, with the date.
+checked: 2026-12-05
+source: https://platform.claude.com/docs/en/about-claude/pricing
+unit: usd_per_million_tokens
+
+# Charged on top of tokens, per web search the model ran.
+web_search_usd_per_1000: 10
+
+models:
+  claude-fable-5-2:
+    input: 8
+    cache_write_5m: 10
+    cache_write_1h: 16
+    cache_read: 0.20
+    output: 40
+  claude-opus-5-5:
+    input: 4
+    cache_write_5m: 5
+    cache_write_1h: 8
+    cache_read: 0.20
+    output: 20
+  claude-sonnet-5-5:
+    input: 2
+    cache_write_5m: 2.50
+    cache_write_1h: 4
+    cache_read: 0.10
+    output: 10
+  claude-haiku-5-5:
+    input: 0.10
+    cache_write_5m: 0.125
+    cache_write_1h: 0.20
+    cache_read: 0.01
+    output: 0.50
+    # A request whose prompt is over this many tokens (input, cache reads and cache writes together)
+    # pays the higher prices below.
+    long_prompt:
+      over_tokens: 100000
+      input: 0.50
+      cache_write_5m: 0.625
+      cache_write_1h: 1
+      cache_read: 0.05
+      output: 2.50

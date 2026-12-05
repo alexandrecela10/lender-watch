@@ -18,6 +18,12 @@ tool-choice:
 bands:
 	uv run python -m eval.bands
 
+# What the coding agents on this repo used: tokens, estimated cost, person messages, per merged pull request.
+# Reads Claude Code's session files on this computer and asks GitHub for merged pull requests. No AI model.
+.PHONY: ledger
+ledger:
+	uv run python -m factory.ledger --report outputs/analyses/factory-ledger.md
+
 run:
 	uv run streamlit run app/review.py
 
