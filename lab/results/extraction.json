@@ -1,0 +1,44 @@
+{
+ "answer_key": "Values the filer tagged in XBRL (SEC BDC data set), same filing and row",
+ "rows_sampled": 60,
+ "rows_located_in_filing": 44,
+ "usd_spent": 0.166,
+ "printed_check_on_claude_values": {
+  "passed_and_right": 130,
+  "passed_but_wrong": 0,
+  "blocked": 2
+ },
+ "results": {
+  "baseline": {
+   "principal": {
+    "correct": 33,
+    "wrong unit": 6,
+    "wrong": 4,
+    "missing": 1
+   },
+   "cost": {
+    "correct": 37,
+    "wrong unit": 6,
+    "missing": 1
+   },
+   "fair_value": {
+    "correct": 33,
+    "wrong unit": 6,
+    "wrong": 5
+   }
+  },
+  "claude": {
+   "principal": {
+    "correct": 43,
+    "missing": 1
+   },
+   "cost": {
+    "correct": 43,
+    "missing": 1
+   },
+   "fair_value": {
+    "correct": 44
+   }
+  }
+ }
+}

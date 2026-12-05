@@ -1,0 +1,42 @@
+{
+ "labels": "Claude's (two independent Claude labellers, 98.5% agreement). No person has checked them.",
+ "pairs": 1008,
+ "companies": 84,
+ "matches": 173,
+ "methods": {
+  "name_hit_rule": {
+   "precision": 0.926,
+   "recall": 0.936,
+   "wrong_pairs": 13
+  },
+  "shipped_exact_rule_then_claude_judge": {
+   "precision": 1.0,
+   "recall": 0.936,
+   "wrong_pairs": 0
+  },
+  "learned_at_0.3": {
+   "precision": 0.926,
+   "recall": 0.936,
+   "wrong_pairs": 13
+  },
+  "learned_at_0.5": {
+   "precision": 0.929,
+   "recall": 0.913,
+   "wrong_pairs": 12
+  },
+  "learned_at_0.7": {
+   "precision": 0.925,
+   "recall": 0.85,
+   "wrong_pairs": 12
+  },
+  "learned_at_0.9": {
+   "precision": 0.922,
+   "recall": 0.751,
+   "wrong_pairs": 11
+  }
+ },
+ "learned_avg_precision": {
+  "split_by_company": 0.877,
+  "split_by_pair_leaky": 0.939
+ }
+}

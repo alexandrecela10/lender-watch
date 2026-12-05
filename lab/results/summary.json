@@ -1,0 +1,347 @@
+{
+ "label": "Lenders' size-weighted value falls 5 or more points of par next quarter and ends below 95% of par, same lenders both quarters",
+ "quarters": [
+  "2022-09-30",
+  "2022-12-31",
+  "2023-03-31",
+  "2023-06-30",
+  "2023-09-30",
+  "2023-12-31",
+  "2024-03-31",
+  "2024-06-30",
+  "2024-09-30",
+  "2024-12-31",
+  "2025-03-31",
+  "2025-06-30",
+  "2025-09-30",
+  "2025-12-31",
+  "2026-03-31",
+  "2026-06-30"
+ ],
+ "validation_quarters": [
+  "2023-12-31",
+  "2024-03-31",
+  "2024-06-30",
+  "2024-09-30"
+ ],
+ "feature_set_scores_on_validation": {
+  "base": 0.2486,
+  "base_plus_trend": 0.2567
+ },
+ "feature_set_chosen": "base_plus_trend",
+ "test_quarters": [
+  "2024-12-31",
+  "2025-03-31",
+  "2025-06-30",
+  "2025-09-30",
+  "2025-12-31",
+  "2026-03-31"
+ ],
+ "company_quarters_labelled": 77854,
+ "events_labelled": 2980,
+ "test_rows": 37851,
+ "test_events": 1561,
+ "base_rate": 0.04124065414387995,
+ "methods": {
+  "rule_low_value": {
+   "avg_precision": 0.23553709591221117,
+   "roc_auc": 0.8480396369271735,
+   "precision_top5": 0.32857897517168516
+  },
+  "rule_lender_gap": {
+   "avg_precision": 0.0728103604274138,
+   "roc_auc": 0.530239207649815,
+   "precision_top5": 0.13576333861595352
+  },
+  "logistic": {
+   "avg_precision": 0.21805563324762872,
+   "roc_auc": 0.8091666197400151,
+   "precision_top5": 0.31008980454305335,
+   "brier": 0.03702907509248144
+  },
+  "boosting": {
+   "avg_precision": 0.2879535563325256,
+   "roc_auc": 0.8726968178787542,
+   "precision_top5": 0.3433703116745906,
+   "brier": 0.03312468830888043
+  }
+ },
+ "per_quarter": {
+  "2024-12-31": {
+   "rows": 5940,
+   "events": 235,
+   "rule_low_value": 0.2462,
+   "rule_lender_gap": 0.0727,
+   "logistic": 0.2196,
+   "boosting": 0.2905
+  },
+  "2025-03-31": {
+   "rows": 6028,
+   "events": 200,
+   "rule_low_value": 0.2274,
+   "rule_lender_gap": 0.0601,
+   "logistic": 0.2235,
+   "boosting": 0.3233
+  },
+  "2025-06-30": {
+   "rows": 6278,
+   "events": 231,
+   "rule_low_value": 0.2378,
+   "rule_lender_gap": 0.0582,
+   "logistic": 0.2371,
+   "boosting": 0.3142
+  },
+  "2025-09-30": {
+   "rows": 6433,
+   "events": 263,
+   "rule_low_value": 0.2524,
+   "rule_lender_gap": 0.0675,
+   "logistic": 0.2504,
+   "boosting": 0.3083
+  },
+  "2025-12-31": {
+   "rows": 6584,
+   "events": 412,
+   "rule_low_value": 0.2941,
+   "rule_lender_gap": 0.1143,
+   "logistic": 0.2536,
+   "boosting": 0.3578
+  },
+  "2026-03-31": {
+   "rows": 6588,
+   "events": 220,
+   "rule_low_value": 0.1885,
+   "rule_lender_gap": 0.081,
+   "logistic": 0.2041,
+   "boosting": 0.2603
+  }
+ },
+ "screens": [
+  {
+   "screen_share": 0.02,
+   "rule_low_value": {
+    "hit_rate": 0.319,
+    "share_caught": 0.158
+   },
+   "boosting": {
+    "hit_rate": 0.438,
+    "share_caught": 0.218
+   }
+  },
+  {
+   "screen_share": 0.05,
+   "rule_low_value": {
+    "hit_rate": 0.326,
+    "share_caught": 0.403
+   },
+   "boosting": {
+    "hit_rate": 0.343,
+    "share_caught": 0.427
+   }
+  },
+  {
+   "screen_share": 0.1,
+   "rule_low_value": {
+    "hit_rate": 0.247,
+    "share_caught": 0.609
+   },
+   "boosting": {
+    "hit_rate": 0.251,
+    "share_caught": 0.616
+   }
+  },
+  {
+   "screen_share": 0.2,
+   "rule_low_value": {
+    "hit_rate": 0.163,
+    "share_caught": 0.798
+   },
+   "boosting": {
+    "hit_rate": 0.165,
+    "share_caught": 0.811
+   }
+  },
+  {
+   "screen_share": 0.3,
+   "rule_low_value": {
+    "hit_rate": 0.115,
+    "share_caught": 0.845
+   },
+   "boosting": {
+    "hit_rate": 0.119,
+    "share_caught": 0.878
+   }
+  }
+ ],
+ "gain_vs_rule_95": [
+  0.03746618864095273,
+  0.06924216360337818
+ ],
+ "calibration_boosting": [
+  {
+   "predicted": 0.0023570673576619734,
+   "observed": 0.005548216644649934,
+   "n": 3785
+  },
+  {
+   "predicted": 0.0035251659558620508,
+   "observed": 0.0034346103038309117,
+   "n": 3785
+  },
+  {
+   "predicted": 0.004254520769107903,
+   "observed": 0.005812417437252312,
+   "n": 3785
+  },
+  {
+   "predicted": 0.005090691564632309,
+   "observed": 0.00607661822985469,
+   "n": 3785
+  },
+  {
+   "predicted": 0.006236948314030273,
+   "observed": 0.00766384778012685,
+   "n": 3784
+  },
+  {
+   "predicted": 0.0080096203471965,
+   "observed": 0.010829371368198627,
+   "n": 3786
+  },
+  {
+   "predicted": 0.011373090633663695,
+   "observed": 0.017432646592709985,
+   "n": 3786
+  },
+  {
+   "predicted": 0.02051423361393156,
+   "observed": 0.028276955602537,
+   "n": 3784
+  },
+  {
+   "predicted": 0.06191887824958186,
+   "observed": 0.07688243064729194,
+   "n": 3785
+  },
+  {
+   "predicted": 0.2544848531072721,
+   "observed": 0.25039619651347067,
+   "n": 3786
+  }
+ ],
+ "calibration_logistic": [
+  {
+   "predicted": 0.010806697221849145,
+   "observed": 0.011096433289299868,
+   "n": 3785
+  },
+  {
+   "predicted": 0.01595341794928098,
+   "observed": 0.009247027741083224,
+   "n": 3785
+  },
+  {
+   "predicted": 0.018569562333647115,
+   "observed": 0.011885895404120444,
+   "n": 3786
+  },
+  {
+   "predicted": 0.020832508194221163,
+   "observed": 0.013213530655391121,
+   "n": 3784
+  },
+  {
+   "predicted": 0.023127387819006934,
+   "observed": 0.013738441215323647,
+   "n": 3785
+  },
+  {
+   "predicted": 0.025629280789751248,
+   "observed": 0.018225039619651346,
+   "n": 3786
+  },
+  {
+   "predicted": 0.028655582259982205,
+   "observed": 0.02166446499339498,
+   "n": 3785
+  },
+  {
+   "predicted": 0.0329967797618525,
+   "observed": 0.0306553911205074,
+   "n": 3784
+  },
+  {
+   "predicted": 0.04308058981836064,
+   "observed": 0.06367239101717305,
+   "n": 3785
+  },
+  {
+   "predicted": 0.1777834463956649,
+   "observed": 0.21896460644479662,
+   "n": 3786
+  }
+ ],
+ "random_split_avg_precision": 0.2939823864439384,
+ "importance": [
+  {
+   "feature": "Value now, % of par",
+   "drop_in_avg_precision": 0.16377957718853225
+  },
+  {
+   "feature": "Lowest lender's value",
+   "drop_in_avg_precision": 0.03531704188412016
+  },
+  {
+   "feature": "Change last quarter",
+   "drop_in_avg_precision": 0.03176979123734332
+  },
+  {
+   "feature": "Change over two quarters",
+   "drop_in_avg_precision": 0.019335705413914456
+  },
+  {
+   "feature": "Cost vs amount owed",
+   "drop_in_avg_precision": 0.004640687995642723
+  },
+  {
+   "feature": "Months to maturity",
+   "drop_in_avg_precision": 0.0038471288797299495
+  },
+  {
+   "feature": "Interest margin vs the quarter's median",
+   "drop_in_avg_precision": 0.003805398717953379
+  },
+  {
+   "feature": "Share paying interest in kind",
+   "drop_in_avg_precision": 0.002034215595991712
+  },
+  {
+   "feature": "Gap between lenders",
+   "drop_in_avg_precision": 0.001370483234908859
+  },
+  {
+   "feature": "Market-wide change last quarter",
+   "drop_in_avg_precision": 0.0
+  },
+  {
+   "feature": "Average minus lowest lender's value",
+   "drop_in_avg_precision": -0.00031869375881058424
+  },
+  {
+   "feature": "Number of lenders",
+   "drop_in_avg_precision": -0.0013973170480134135
+  },
+  {
+   "feature": "Interest margin",
+   "drop_in_avg_precision": -0.004291315260729611
+  },
+  {
+   "feature": "Size of debt",
+   "drop_in_avg_precision": -0.0054465244764464685
+  },
+  {
+   "feature": "Share first lien",
+   "drop_in_avg_precision": -0.005685873816181441
+  }
+ ]
+}

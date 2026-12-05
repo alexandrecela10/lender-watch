@@ -27,3 +27,4 @@ tool-choice-summary.md
 # Saved runs and email digests hold company names: local only
 data/runs/
 data/outbox/
+data/lab/

@@ -26,6 +26,12 @@ Public mode makes no AI calls, so no company name leaves the computer. The local
 
 - A10. I see either the matches waiting for my answer, or "Nothing left to confirm on this list."
 
+## Screen 5: the "Lab: early warning" tab
+
+- A12. I see "Lender Watch Lab: three questions, each tested on public filings" and three bold answers, the first starting "Can lender filings warn you a quarter early?".
+- A13. I see a table with a "Names you read" column running from 2% to 30%, and columns for markdowns caught by the plain rule and by the model.
+- A14. I see a list of borrowers with a "Chance of a 5-point fall" column and an "Open filing" link in each row.
+
 ## Every screen
 
 - A11. I see no error message, red box or Python traceback.

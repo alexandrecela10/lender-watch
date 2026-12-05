@@ -25,6 +25,9 @@ dev = [
     "pytest>=9.2.0",
     "ruff>=0.17.3",
 ]
+lab = [
+    "mlflow>=3.18.0",
+]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]  # eval/test_aliases.py is a paid script, not a test
