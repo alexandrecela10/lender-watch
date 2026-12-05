@@ -105,11 +105,13 @@ def precision_at(y: np.ndarray, s: np.ndarray, share: float = TOP_SHARE) -> floa
     return float(y[np.argsort(-s)[:k]].mean())
 
 
-def score(y: np.ndarray, s: np.ndarray, prob: bool) -> dict:
+def score(y: np.ndarray, s: np.ndarray, prob: bool, period: np.ndarray) -> dict:
+    """Pooled ranking scores; the top-5% hit rate is taken within each quarter, then averaged."""
+    top = [precision_at(y[period == t], s[period == t]) for t in np.unique(period)]
     out = {
         "avg_precision": float(average_precision_score(y, s)),
         "roc_auc": float(roc_auc_score(y, s)),
-        "precision_top5": precision_at(y, s),
+        "precision_top5": float(np.mean(top)),
     }
     if prob:
         out["brier"] = float(brier_score_loss(y, s))
@@ -244,7 +246,12 @@ def run(panel: pd.DataFrame, test_quarters: int = 6) -> tuple[dict, pd.DataFrame
         "test_events": int(y.sum()),
         "base_rate": float(y.mean()),
         "methods": {
-            m: score(y, preds[m].to_numpy(), m in ("logistic", "boosting"))
+            m: score(
+                y,
+                preds[m].to_numpy(),
+                m in ("logistic", "boosting"),
+                preds.period.to_numpy(),
+            )
             for m in methods
         },
         "per_quarter": {

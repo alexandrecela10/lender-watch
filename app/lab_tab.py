@@ -29,7 +29,11 @@ def _pct(x: float) -> str:
 
 
 def _screen(s: dict, share: float) -> dict:
-    return next(r for r in s["screens"] if abs(r["screen_share"] - share) < 1e-9)
+    """The catch-table row for one screen size; ValueError if the results file lacks it."""
+    for r in s.get("screens", []):
+        if abs(r["screen_share"] - share) < 1e-9:
+            return r
+    raise ValueError(f"no {share:.0%} screen in summary.json")
 
 
 def answers(s: dict, e: dict | None, m: dict | None) -> list[str]:
@@ -40,8 +44,8 @@ def answers(s: dict, e: dict | None, m: dict | None) -> list[str]:
     first = (
         f"**Can lender filings warn you a quarter early? Yes, for a short list.** Of the 2% of companies the model "
         f"ranks highest, {_pct(model_hit)} were marked down the next quarter, against {_pct(s['base_rate'])} of all "
-        f"companies. Ranking by lowest value alone gets {_pct(rule_hit)}. At 5% of names the two are close: "
-        f"{_pct(five['boosting']['hit_rate'])} and {_pct(five['rule_low_value']['hit_rate'])}."
+        f"companies. Ranking by lowest value alone gets {_pct(rule_hit)}. At 5% of names: "
+        f"{_pct(five['boosting']['hit_rate'])} for the model and {_pct(five['rule_low_value']['hit_rate'])} for the rule."
         if lo > 0
         else f"**Can lender filings warn you a quarter early? Partly.** Ranking by lowest value, {_pct(five['rule_low_value']['hit_rate'])} "
         f"of the top 5% were marked down the next quarter, against {_pct(s['base_rate'])} of all companies. A trained "
@@ -63,8 +67,9 @@ def answers(s: dict, e: dict | None, m: dict | None) -> list[str]:
             m["methods"]["learned_at_0.5"],
             m["methods"]["shipped_exact_rule_then_claude_judge"],
         )
+        verdict = "Yes" if lr["precision"] > sh["precision"] else "No"
         out.append(
-            f"**Does a learned matcher beat the shipped rules? No.** It gets {_pct(lr['precision'])} precision, "
+            f"**Does a learned matcher beat the shipped rules? {verdict}.** It gets {_pct(lr['precision'])} precision, "
             f"against {_pct(sh['precision'])} for the exact-name rule then Claude as judge. A person still has to check "
             "the answer key, which Claude wrote."
         )
@@ -162,13 +167,14 @@ def show_prediction(s: dict) -> None:
         f"- **Mixing time:** {mixing}\n"
         f"- **Choosing on the test:** the model's inputs were picked on {len(s['validation_quarters'])} earlier quarters "
         f"({s['validation_quarters'][0]} to {s['validation_quarters'][-1]}), before the test quarters were scored once.\n"
-        f"- **The idea we started with failed:** ranking by the gap between lenders catches almost nothing "
-        f"({_pct(s['methods']['rule_lender_gap']['precision_top5'])} in its top 5%, against {_pct(s['base_rate'])} for all)."
+        f"- **The idea we started with:** ranking by the gap between lenders gets "
+        f"{_pct(s['methods']['rule_lender_gap']['precision_top5'])} of its top 5% marked down, against "
+        f"{_pct(s['methods']['rule_low_value']['precision_top5'])} for lowest value and {_pct(s['base_rate'])} for all."
     )
 
     w = RESULTS / "watchlist.csv"
-    if w.exists():
-        wl = pd.read_csv(w)
+    wl = pd.read_csv(w) if w.exists() else pd.DataFrame()
+    if not wl.empty:
         st.markdown(f"**Highest chance of a markdown after {wl.period.iloc[0]}**")
         st.dataframe(
             wl.assign(chance_of_fall=wl.chance_of_fall * 100)[
@@ -234,8 +240,8 @@ def show_extraction(e: dict) -> None:
             )
     st.dataframe(pd.DataFrame(rows), hide_index=True, width="stretch")
     st.caption(
-        f"Answer key: the values each lender tagged in its own filing. {e['rows_located_in_filing']} loan rows from 12 "
-        f"lenders, latest quarter. Cost of the Claude run: ${e['usd_spent']:.2f}."
+        f"Answer key: the values each lender tagged in its own filing. {e['rows_located_in_filing']} loan rows, "
+        f"latest quarter. Cost of the Claude run: ${e['usd_spent']:.2f}."
     )
     st.markdown("**The rule we now follow**")
     st.dataframe(
@@ -303,7 +309,7 @@ def show_matching(m: dict) -> None:
     st.caption(
         f"{m['pairs']:,} pairs, {m['companies']} companies. Folds split by company. Splitting by pair would have "
         f"flattered the learned model: {lp['split_by_pair_leaky']:.2f} against {lp['split_by_company']:.2f} average "
-        f"precision. Labels: {m['labels']} A sheet of 313 pairs is ready for a person to label."
+        f"precision. Labels: {m['labels']} A sheet of pairs is ready for a person to label."
     )
 
 
@@ -313,6 +319,9 @@ def show_lab() -> None:
         st.info(
             "No lab results saved yet. Run `uv run python -m lab.panel` then `uv run python -m lab.predict`."
         )
+        return
+    if not s.get("test_quarters") or not s.get("screens"):
+        st.info("The saved lab results are incomplete. Rerun `make lab`.")
         return
     e, m = _load("extraction.json"), _load("matching.json")
     st.markdown("#### Lender Watch Lab: three questions, each tested on public filings")

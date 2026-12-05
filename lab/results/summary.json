@@ -38,32 +38,32 @@
   "2026-03-31"
  ],
  "company_quarters_labelled": 77854,
- "events_labelled": 2980,
+ "events_labelled": 2979,
  "test_rows": 37851,
- "test_events": 1561,
- "base_rate": 0.04124065414387995,
+ "test_events": 1560,
+ "base_rate": 0.04121423476262186,
  "methods": {
   "rule_low_value": {
-   "avg_precision": 0.23553709591221117,
-   "roc_auc": 0.8480396369271735,
-   "precision_top5": 0.32857897517168516
+   "avg_precision": 0.2356576255859254,
+   "roc_auc": 0.8484978351629174,
+   "precision_top5": 0.3265283208235893
   },
   "rule_lender_gap": {
-   "avg_precision": 0.0728103604274138,
-   "roc_auc": 0.530239207649815,
-   "precision_top5": 0.13576333861595352
+   "avg_precision": 0.07275222856172558,
+   "roc_auc": 0.529980794489557,
+   "precision_top5": 0.13677540768555893
   },
   "logistic": {
-   "avg_precision": 0.21805563324762872,
-   "roc_auc": 0.8091666197400151,
-   "precision_top5": 0.31008980454305335,
-   "brier": 0.03702907509248144
+   "avg_precision": 0.2181681095069565,
+   "roc_auc": 0.8094702084079616,
+   "precision_top5": 0.3141855251402024,
+   "brier": 0.03700371765887473
   },
   "boosting": {
-   "avg_precision": 0.2879535563325256,
-   "roc_auc": 0.8726968178787542,
-   "precision_top5": 0.3433703116745906,
-   "brier": 0.03312468830888043
+   "avg_precision": 0.29155314314236647,
+   "roc_auc": 0.8728284772872272,
+   "precision_top5": 0.3435624549605539,
+   "brier": 0.03304649556395273
   }
  },
  "per_quarter": {
@@ -101,11 +101,11 @@
   },
   "2025-12-31": {
    "rows": 6584,
-   "events": 412,
-   "rule_low_value": 0.2941,
-   "rule_lender_gap": 0.1143,
-   "logistic": 0.2536,
-   "boosting": 0.3578
+   "events": 411,
+   "rule_low_value": 0.2946,
+   "rule_lender_gap": 0.1139,
+   "logistic": 0.2539,
+   "boosting": 0.3585
   },
   "2026-03-31": {
    "rows": 6588,
@@ -113,7 +113,7 @@
    "rule_low_value": 0.1885,
    "rule_lender_gap": 0.081,
    "logistic": 0.2041,
-   "boosting": 0.2603
+   "boosting": 0.2676
   }
  },
  "screens": [
@@ -124,7 +124,7 @@
     "share_caught": 0.158
    },
    "boosting": {
-    "hit_rate": 0.438,
+    "hit_rate": 0.437,
     "share_caught": 0.218
    }
   },
@@ -147,7 +147,7 @@
    },
    "boosting": {
     "hit_rate": 0.251,
-    "share_caught": 0.616
+    "share_caught": 0.617
    }
   },
   {
@@ -158,14 +158,14 @@
    },
    "boosting": {
     "hit_rate": 0.165,
-    "share_caught": 0.811
+    "share_caught": 0.812
    }
   },
   {
    "screen_share": 0.3,
    "rule_low_value": {
     "hit_rate": 0.115,
-    "share_caught": 0.845
+    "share_caught": 0.846
    },
    "boosting": {
     "hit_rate": 0.119,
@@ -174,174 +174,174 @@
   }
  ],
  "gain_vs_rule_95": [
-  0.03746618864095273,
-  0.06924216360337818
+  0.04107453461952953,
+  0.07269842590433707
  ],
  "calibration_boosting": [
   {
-   "predicted": 0.0023570673576619734,
-   "observed": 0.005548216644649934,
-   "n": 3785
-  },
-  {
-   "predicted": 0.0035251659558620508,
-   "observed": 0.0034346103038309117,
-   "n": 3785
-  },
-  {
-   "predicted": 0.004254520769107903,
+   "predicted": 0.002364310138305338,
    "observed": 0.005812417437252312,
    "n": 3785
   },
   {
-   "predicted": 0.005090691564632309,
-   "observed": 0.00607661822985469,
+   "predicted": 0.0035601061738631955,
+   "observed": 0.0034346103038309117,
    "n": 3785
   },
   {
-   "predicted": 0.006236948314030273,
-   "observed": 0.00766384778012685,
-   "n": 3784
-  },
-  {
-   "predicted": 0.0080096203471965,
-   "observed": 0.010829371368198627,
-   "n": 3786
-  },
-  {
-   "predicted": 0.011373090633663695,
-   "observed": 0.017432646592709985,
-   "n": 3786
-  },
-  {
-   "predicted": 0.02051423361393156,
-   "observed": 0.028276955602537,
-   "n": 3784
-  },
-  {
-   "predicted": 0.06191887824958186,
-   "observed": 0.07688243064729194,
+   "predicted": 0.004298559542706802,
+   "observed": 0.005284015852047556,
    "n": 3785
   },
   {
-   "predicted": 0.2544848531072721,
-   "observed": 0.25039619651347067,
+   "predicted": 0.005142346417759414,
+   "observed": 0.006869220607661823,
+   "n": 3785
+  },
+  {
+   "predicted": 0.006291462976700343,
+   "observed": 0.0066050198150594455,
+   "n": 3785
+  },
+  {
+   "predicted": 0.008077568926583838,
+   "observed": 0.011357633386159536,
+   "n": 3786
+  },
+  {
+   "predicted": 0.01141254944698939,
+   "observed": 0.017701453104359312,
+   "n": 3785
+  },
+  {
+   "predicted": 0.020412182190463007,
+   "observed": 0.027219873150105708,
+   "n": 3784
+  },
+  {
+   "predicted": 0.061810967514345685,
+   "observed": 0.07714663143989432,
+   "n": 3785
+  },
+  {
+   "predicted": 0.2522229115366527,
+   "observed": 0.25066032752245115,
    "n": 3786
   }
  ],
  "calibration_logistic": [
   {
-   "predicted": 0.010806697221849145,
+   "predicted": 0.010806548457557505,
    "observed": 0.011096433289299868,
    "n": 3785
   },
   {
-   "predicted": 0.01595341794928098,
+   "predicted": 0.015952550380687616,
    "observed": 0.009247027741083224,
    "n": 3785
   },
   {
-   "predicted": 0.018569562333647115,
-   "observed": 0.011885895404120444,
-   "n": 3786
+   "predicted": 0.01856770592392599,
+   "observed": 0.011889035667107,
+   "n": 3785
   },
   {
-   "predicted": 0.020832508194221163,
-   "observed": 0.013213530655391121,
-   "n": 3784
+   "predicted": 0.020829639578989503,
+   "observed": 0.012681638044914135,
+   "n": 3785
   },
   {
-   "predicted": 0.023127387819006934,
+   "predicted": 0.023123850785330656,
    "observed": 0.013738441215323647,
    "n": 3785
   },
   {
-   "predicted": 0.025629280789751248,
-   "observed": 0.018225039619651346,
-   "n": 3786
+   "predicted": 0.025622718976890713,
+   "observed": 0.018494055482166448,
+   "n": 3785
   },
   {
-   "predicted": 0.028655582259982205,
+   "predicted": 0.0286464551771472,
    "observed": 0.02166446499339498,
    "n": 3785
   },
   {
-   "predicted": 0.0329967797618525,
-   "observed": 0.0306553911205074,
-   "n": 3784
+   "predicted": 0.03298609248922095,
+   "observed": 0.030647291941875824,
+   "n": 3785
   },
   {
-   "predicted": 0.04308058981836064,
+   "predicted": 0.04307166313667042,
    "observed": 0.06367239101717305,
    "n": 3785
   },
   {
-   "predicted": 0.1777834463956649,
+   "predicted": 0.17775701020381746,
    "observed": 0.21896460644479662,
    "n": 3786
   }
  ],
- "random_split_avg_precision": 0.2939823864439384,
+ "random_split_avg_precision": 0.2902695738023044,
  "importance": [
   {
    "feature": "Value now, % of par",
-   "drop_in_avg_precision": 0.16377957718853225
+   "drop_in_avg_precision": 0.17176025349003515
   },
   {
    "feature": "Lowest lender's value",
-   "drop_in_avg_precision": 0.03531704188412016
+   "drop_in_avg_precision": 0.045919577476069715
   },
   {
    "feature": "Change last quarter",
-   "drop_in_avg_precision": 0.03176979123734332
+   "drop_in_avg_precision": 0.036997823621877944
   },
   {
    "feature": "Change over two quarters",
-   "drop_in_avg_precision": 0.019335705413914456
-  },
-  {
-   "feature": "Cost vs amount owed",
-   "drop_in_avg_precision": 0.004640687995642723
+   "drop_in_avg_precision": 0.01822317916579407
   },
   {
    "feature": "Months to maturity",
-   "drop_in_avg_precision": 0.0038471288797299495
+   "drop_in_avg_precision": 0.011162519589598047
+  },
+  {
+   "feature": "Cost vs amount owed",
+   "drop_in_avg_precision": 0.006671771767586354
   },
   {
    "feature": "Interest margin vs the quarter's median",
-   "drop_in_avg_precision": 0.003805398717953379
+   "drop_in_avg_precision": 0.005642760817110926
   },
   {
    "feature": "Share paying interest in kind",
-   "drop_in_avg_precision": 0.002034215595991712
+   "drop_in_avg_precision": 0.0032046241217533688
+  },
+  {
+   "feature": "Average minus lowest lender's value",
+   "drop_in_avg_precision": 0.0018439902600402957
   },
   {
    "feature": "Gap between lenders",
-   "drop_in_avg_precision": 0.001370483234908859
+   "drop_in_avg_precision": 0.0017025034496304214
   },
   {
    "feature": "Market-wide change last quarter",
    "drop_in_avg_precision": 0.0
   },
   {
-   "feature": "Average minus lowest lender's value",
-   "drop_in_avg_precision": -0.00031869375881058424
+   "feature": "Share first lien",
+   "drop_in_avg_precision": -0.0008041117643886042
   },
   {
    "feature": "Number of lenders",
-   "drop_in_avg_precision": -0.0013973170480134135
-  },
-  {
-   "feature": "Interest margin",
-   "drop_in_avg_precision": -0.004291315260729611
+   "drop_in_avg_precision": -0.0011105601889068728
   },
   {
    "feature": "Size of debt",
-   "drop_in_avg_precision": -0.0054465244764464685
+   "drop_in_avg_precision": -0.002109096747060468
   },
   {
-   "feature": "Share first lien",
-   "drop_in_avg_precision": -0.005685873816181441
+   "feature": "Interest margin",
+   "drop_in_avg_precision": -0.0034233330091552605
   }
  ]
 }
