@@ -28,3 +28,6 @@ tool-choice-summary.md
 data/runs/
 data/outbox/
 data/lab/
+
+# Factory run records hold session ids and branch names: local only
+data/factory/
