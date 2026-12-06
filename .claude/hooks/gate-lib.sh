@@ -37,6 +37,12 @@ tree_key() {
   } | shasum | awk '{print $1}'
 }
 
+# A file's last-change time, in seconds. GNU stat (Linux) first: on Linux, BSD's `stat -f %m` doesn't fail,
+# it prints filesystem data, so trying it first gives a wrong value. On macOS `stat -c` fails and BSD stat runs.
+mtime() {
+  stat -c %Y "$1" 2>/dev/null || stat -f %m "$1"
+}
+
 need_jq() {
   if ! command -v jq >/dev/null 2>&1; then
     echo "Blocked: jq is not installed, so this safety check cannot run. Install it with \`brew install jq\`." >&2

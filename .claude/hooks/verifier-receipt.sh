@@ -17,14 +17,14 @@ shots="${GATE_VERIFY_DIR:-/tmp/erm-verify}"
 newest_app=0
 while IFS= read -r f; do
   [ -f "$f" ] || continue
-  m=$(stat -f %m "$f" 2>/dev/null || stat -c %Y "$f")
+  m=$(mtime "$f")
   [ "$m" -gt "$newest_app" ] && newest_app=$m
 done < <(changed_files | grep '^app/')
 
 for i in 1 2 3 4 5; do
   s="$shots/screen$i.png"
   [ -f "$s" ] || { echo "No verifier receipt: $s is missing." >&2; exit 0; }
-  m=$(stat -f %m "$s" 2>/dev/null || stat -c %Y "$s")
+  m=$(mtime "$s")
   [ "$m" -ge "$newest_app" ] || { echo "No verifier receipt: $s is older than the last app/ change." >&2; exit 0; }
 done
 
