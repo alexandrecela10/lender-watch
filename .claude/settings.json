@@ -1,4 +1,47 @@
 {
+  "permissions": {
+    "deny": [
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Read(**/.env)",
+      "Edit(./data/raw/**)",
+      "Edit(./data/eval/answer_key.csv)",
+      "Edit(./data/eval/judge_results.csv)",
+      "Edit(./.claude/hooks/**)",
+      "Edit(./.claude/agents/**)",
+      "Edit(./.claude/settings.json)",
+      "Edit(./.claude/settings.local.json)",
+      "Edit(./.claude/gate-state/**)"
+    ]
+  },
+  "sandbox": {
+    "enabled": true,
+    "failIfUnavailable": true,
+    "allowUnsandboxedCommands": false,
+    "autoAllowBashIfSandboxed": true,
+    "filesystem": {
+      "denyRead": ["./.env"],
+      "denyWrite": [
+        "./data/raw",
+        "./data/eval/answer_key.csv",
+        "./data/eval/judge_results.csv",
+        "./.claude/gate-state"
+      ]
+    },
+    "network": {
+      "allowedDomains": [
+        "pypi.org",
+        "files.pythonhosted.org",
+        "github.com",
+        "api.github.com",
+        "*.githubusercontent.com",
+        "www.sec.gov",
+        "data.sec.gov",
+        "api.anthropic.com"
+      ],
+      "allowLocalBinding": true
+    }
+  },
   "hooks": {
     "PreToolUse": [
       {
@@ -25,6 +68,27 @@
         "matcher": "Edit|Write|MultiEdit",
         "hooks": [
           { "type": "command", "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/lint-on-edit.sh" }
+        ]
+      }
+    ],
+    "TaskCompleted": [
+      {
+        "hooks": [
+          { "type": "command", "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/tests-for-change.sh", "timeout": 300 }
+        ]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "hooks": [
+          { "type": "command", "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/verifier-receipt.sh", "timeout": 30 }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          { "type": "command", "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/done-gate.sh", "timeout": 1200 }
         ]
       }
     ]

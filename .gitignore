@@ -28,3 +28,6 @@ tool-choice-summary.md
 data/runs/
 data/outbox/
 data/lab/
+
+# Done-gate results, written by hooks only (agents are denied)
+.claude/gate-state/
