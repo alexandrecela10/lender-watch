@@ -1,0 +1,50 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.12, pytest-9.2.0, pluggy-1.7.0 -- <repo>/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: <repo>
+configfile: pyproject.toml
+plugins: anyio-4.16.0
+collecting ... collected 40 items
+
+tests/test_gates.py::test_failing_test_keeps_the_task_open PASSED        [  2%]
+tests/test_gates.py::test_clean_change_lets_the_task_close PASSED        [  5%]
+tests/test_gates.py::test_failing_test_blocks_the_stop PASSED            [  7%]
+tests/test_gates.py::test_clean_change_lets_the_session_stop PASSED      [ 10%]
+tests/test_gates.py::test_lint_or_eval_failure_blocks_the_stop PASSED    [ 12%]
+tests/test_gates.py::test_no_change_stops_at_once_without_running_checks PASSED [ 15%]
+tests/test_gates.py::test_a_tree_that_already_passed_is_not_rerun PASSED [ 17%]
+tests/test_gates.py::test_third_failure_hands_over_to_alexandre PASSED   [ 20%]
+tests/test_gates.py::test_deleting_a_test_blocks_the_stop PASSED         [ 22%]
+tests/test_gates.py::test_app_change_without_browser_check_blocks_the_stop PASSED [ 25%]
+tests/test_gates.py::test_screenshots_older_than_the_change_give_no_receipt PASSED [ 27%]
+tests/test_gates.py::test_only_the_verifier_can_earn_a_receipt PASSED    [ 30%]
+tests/test_gates.py::test_receipt_for_an_earlier_version_does_not_count PASSED [ 32%]
+tests/test_gates.py::test_app_change_with_fresh_verifier_receipt_can_stop PASSED [ 35%]
+tests/test_gates.py::test_key_in_a_commit_is_refused PASSED              [ 37%]
+tests/test_gates.py::test_clean_commit_is_allowed PASSED                 [ 40%]
+tests/test_gates.py::test_agent_edit_to_a_guardrail_is_refused[.claude/hooks/done-gate.sh] PASSED [ 42%]
+tests/test_gates.py::test_agent_edit_to_a_guardrail_is_refused[.claude/hooks/production-gate.sh] PASSED [ 45%]
+tests/test_gates.py::test_agent_edit_to_a_guardrail_is_refused[.claude/agents/verifier.md] PASSED [ 47%]
+tests/test_gates.py::test_agent_edit_to_a_guardrail_is_refused[.claude/settings.json] PASSED [ 50%]
+tests/test_gates.py::test_agent_edit_to_a_guardrail_is_refused[.claude/settings.local.json] PASSED [ 52%]
+tests/test_gates.py::test_agent_edit_to_a_guardrail_is_refused[.claude/gate-state/last-green] PASSED [ 55%]
+tests/test_gates.py::test_agent_edit_to_code_is_allowed PASSED           [ 57%]
+tests/test_gates.py::test_each_gate_is_wired_to_its_event[Stop-done-gate.sh] PASSED [ 60%]
+tests/test_gates.py::test_each_gate_is_wired_to_its_event[TaskCompleted-tests-for-change.sh] PASSED [ 62%]
+tests/test_gates.py::test_each_gate_is_wired_to_its_event[SubagentStop-verifier-receipt.sh] PASSED [ 65%]
+tests/test_gates.py::test_each_gate_is_wired_to_its_event[PostToolUse-lint-on-edit.sh] PASSED [ 67%]
+tests/test_gates.py::test_each_gate_is_wired_to_its_event[PreToolUse-protect-paths.sh] PASSED [ 70%]
+tests/test_gates.py::test_each_gate_is_wired_to_its_event[PreToolUse-no-secrets.sh] PASSED [ 72%]
+tests/test_gates.py::test_each_gate_is_wired_to_its_event[PreToolUse-production-gate.sh] PASSED [ 75%]
+tests/test_gates.py::test_stop_gate_has_time_for_the_full_test_run PASSED [ 77%]
+tests/test_gates.py::test_env_reads_are_denied[Read(./.env)] PASSED      [ 80%]
+tests/test_gates.py::test_env_reads_are_denied[Read(./.env.*)] PASSED    [ 82%]
+tests/test_gates.py::test_env_reads_are_denied[Read(**/.env)] PASSED     [ 85%]
+tests/test_gates.py::test_evidence_and_guardrail_edits_are_denied[Edit(./data/raw/**)] PASSED [ 87%]
+tests/test_gates.py::test_evidence_and_guardrail_edits_are_denied[Edit(./.claude/hooks/**)] PASSED [ 90%]
+tests/test_gates.py::test_evidence_and_guardrail_edits_are_denied[Edit(./.claude/agents/**)] PASSED [ 92%]
+tests/test_gates.py::test_evidence_and_guardrail_edits_are_denied[Edit(./.claude/settings.json)] PASSED [ 95%]
+tests/test_gates.py::test_evidence_and_guardrail_edits_are_denied[Edit(./.claude/gate-state/**)] PASSED [ 97%]
+tests/test_gates.py::test_shell_commands_run_in_a_sandbox_that_cannot_be_skipped PASSED [100%]
+
+============================= 40 passed in 25.02s ==============================

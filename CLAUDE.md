@@ -17,7 +17,7 @@
 ## Commands
 
 Run from the repo root. Healthy output in brackets.
-- `make test`: runs `uv run pytest` [`543 passed`, about 7 minutes; the first run on a machine adds about 100 seconds to build the app's search index]
+- `make test`: runs `uv run pytest` [`N passed` with 0 failed and 0 errors, about 7 minutes; the first run on a machine adds about 100 seconds to build the app's search index]
 - `make lint`: runs `ruff check` and `ruff format --check` [`All checks passed!` then `N files already formatted`; any `Would reformat` line is a failure]
 - `make evals`: offline eval gate, `uv run python -m eval.offline`, thresholds in `evals/thresholds.yaml` [`precision 1.000`, `recall 0.936`, `PASS`]. It replays saved name-search hits and judge verdicts, so it only re-tests the exact-name rule live.
 - `make bands`: compares the share of names needing a person's review with the provisional range in `evals/bands.yaml`, `uv run python -m eval.bands` [`No check made` until enough runs exist, or `No action needed`; it exits 1 and writes a draft intent when the share is outside the range]
@@ -44,6 +44,12 @@ Run from the repo root. Healthy output in brackets.
 - `make host-deploy`: deploys the hosted Lender Watch service to Fly.io from a clean copy of the commit. Same rule: a person approves and runs it. Once `outputs/patches/production-gate-host.patch` is applied, the gate also blocks agents from `fly` commands that change the app.
 
 ## Verifying your work
+
+Hooks enforce these rules, so they hold even when an instruction is missed (`.claude/settings.json`):
+- Marking a task complete runs the tests for the files that changed (`.claude/hooks/tests-for-change.sh`).
+- Stopping runs `make test`, `make lint` and `make evals`, and, if `app/` changed, needs the verifier's browser step on this exact version (`.claude/hooks/done-gate.sh`). Passing tests may not drop in number. After 3 failed stops in a row it hands over to Alexandre in `.claude/gate-state/needs-you`.
+- `.env` can't be read, and `data/raw/`, the eval answer files and the guardrails (`.claude/hooks/`, `.claude/agents/`, settings) can't be edited. Shell commands run in a sandbox that enforces the same. Guardrail changes go to Alexandre as a patch in `outputs/patches/`.
+- Proof: `uv run pytest tests/test_gates.py` seeds each fault and checks its gate; `scripts/gate-check-live.sh` checks the permission rules and sandbox in a real Claude session.
 
 - Run `make test` and `make lint` before reporting any task done. Paste their output in the report.
 - When a test fails, fix the code, not the test.

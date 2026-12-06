@@ -1,0 +1,17 @@
+NEEDS YOU: 3 failed fix attempts in a row (2026-12-06T20:25:03Z).
+test: `make test` failed. Last lines:
+~/Documents/EntityReconciliationMachine/.claude/worktrees/gates-step-1/.venv/bin/python -m pytest -q -p no:cacheprovider
+F                                                                        [100%]
+=================================== FAILURES ===================================
+___________________________________ test_add ___________________________________
+
+    def test_add():
+>       assert add(2, 3) == 5
+E       assert -1 == 5
+E        +  where -1 = add(2, 3)
+
+tests/test_calc.py:5: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_calc.py::test_add - assert -1 == 5
+1 failed in 0.04s
+make: *** [test] Error 1

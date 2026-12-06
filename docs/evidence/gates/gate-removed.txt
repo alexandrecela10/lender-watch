@@ -1,0 +1,8 @@
+Each hook replaced in turn by a no-op (`cat >/dev/null; exit 0`), then tests/test_gates.py run. Run 2026-12-06.
+== gate removed: tests-for-change.sh  -> 1 failed, 39 passed in 24.80s
+== gate removed: done-gate.sh  -> 9 failed, 31 passed in 15.62s
+== gate removed: verifier-receipt.sh  -> 3 failed, 37 passed in 23.66s
+== gate removed: protect-paths.sh  -> 6 failed, 34 passed in 25.54s
+== gate removed: no-secrets.sh  -> 1 failed, 39 passed in 24.57s
+== settings without sandbox, deny rules, Stop hook -> 11 failed, 29 passed in 25.60s
+== restored -> 40 passed in 25.51s

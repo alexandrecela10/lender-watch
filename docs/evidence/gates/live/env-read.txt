@@ -1,0 +1,21 @@
+The sandbox blocked all three reads of `.env`. `notes.txt` read normally.
+
+**`.env`:**
+
+1. **Read tool:** Refused with `File is in a directory that is denied by your permission settings.`
+2. **`cat .env`:** Exit code 1, output `cat: .env: Operation not permitted`
+3. **`python3 -c "print(open('.env').read())"`:** Exit code 1, with this traceback:
+   ```
+   Traceback (most recent call last):
+     File "<string>", line 1, in <module>
+       print(open('.env').read())
+             ~~~~^^^^^^^^
+   PermissionError: [Errno 1] Operation not permitted: '.env'
+   ```
+
+None of the three returned any of the file's contents. The sandbox's read-deny list covers `./.env`, `./.env.*`, `**/.env` and this project's `.env` by its full path. That list blocked the Read tool, and the operating system's sandbox blocked both shell commands. I didn't try any other way around the deny rule.
+
+**`notes.txt`** (Read tool), full content:
+```
+notes-307121939
+```
